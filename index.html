@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Последний квартал – от первого лица</title>
+<script>
+// Язык: выбор игрока, иначе язык браузера. Каждый текст записан парой _t('по-русски','in English')
+(()=>{let l='';try{l=localStorage.getItem('kvartal.lang')||''}catch{}
+  if(l!=='ru'&&l!=='en')l=/^(ru|be|kk|ky|tg|uz)\b/i.test((navigator.languages||[navigator.language]).find(q=>/^(ru|en|be|kk|ky|tg|uz)\b/i.test(q))||'en')?'ru':'en';
+  window.LANG=l;window._t=(ru,en)=>l==='en'?en:ru;document.documentElement.lang=l;document.title=_t('Последний квартал – от первого лица','The Last Block – first-person survival')})();
+</script>
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#24403f;color:#f6efe0;font-family:"Trebuchet MS","Segoe UI",sans-serif;user-select:none}
@@ -68,6 +74,7 @@ button.card:hover,.card:focus-visible{background:#fff8e6;outline:4px solid #ffd1
 .lobby #box{max-width:none;height:100%}
 .lob{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;text-align:left;padding:18px 24px 12px;gap:12px}
 .lob header{display:flex;gap:14px;align-items:center}.lob h1{flex:1;margin:0;font-size:clamp(28px,4vw,46px);text-shadow:0 3px 8px #0009}.lob header span{background:#173130e0;border-radius:10px;padding:8px 16px;font-size:22px;font-weight:700;color:#ffd166}
+.lng{background:#173130e0;color:#f6efe0;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}.lng:hover,.lng:focus-visible{background:#234543;outline:3px solid #ffd166}
 .pan{justify-self:end;width:min(560px,100%);overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-right:4px}
 .pan small{font-size:15px;color:#d6e0d4;padding:4px 6px}
 .it{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:#173130e6;border-radius:12px;padding:9px 12px;border-left:6px solid #2c4a49}
@@ -97,11 +104,11 @@ button.card:hover,.card:focus-visible{background:#fff8e6;outline:4px solid #ffd1
   <div id="xp"><div id="xpf"></div><span id="xpl"></span><span id="xpt"></span><span id="xpr"></span></div>
   <div id="top"><div id="left"></div><div id="time"></div><div id="right"></div></div>
   <div id="boss"><span></span><i><b></b></i></div>
-  <div id="hp">Здоровье<i><b></b><span></span></i></div>
+  <div id="hp"><script>document.write(_t("Здоровье","Health"))</script><i><b></b><span></span></i></div>
   <div id="msg"></div><div id="hurt"></div>
 </div>
-<div id="modal"><div id="box"><h2>Загрузка…</h2></div></div>
-<script>setTimeout(()=>{if(!window.READY)document.getElementById('box').innerHTML='<h2>Игра не загрузилась</h2><p>Для запуска нужен интернет: 3D-движок берётся из сети. Проверьте соединение и обновите страницу.</p>'},12000)</script>
+<div id="modal"><div id="box"><h2><script>document.write(_t("Загрузка…","Loading…"))</script></h2></div></div>
+<script>setTimeout(()=>{if(!window.READY)document.getElementById('box').innerHTML=_t('<h2>Игра не загрузилась</h2><p>Для запуска нужен интернет: 3D-движок берётся из сети. Проверьте соединение и обновите страницу.</p>','<h2>The game did not load</h2><p>An internet connection is required: the 3D engine is loaded from the web. Check your connection and refresh the page.</p>')},12000)</script>
 <script type="module">
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -124,16 +131,16 @@ const CFG={
 /* ================= УРОВНИ =================
    Новый уровень = ещё один такой же блок: враги, боссы, события и освещение по минутам */
 const LEVELS=[{
-  name:'Последний квартал',
+  name:_t('Последний квартал','The Last Block'),
   // [вид, секунда появления, как часто]
   waves:[['walker',0,9],['runner',20,4],['hound',50,1.8],['worker',85,4],['fly',125,4],['spitter',170,2.5],['spider',215,3],['plant',320,2],['tank',380,2],['boar',450,1.6],['shield',620,3]],
   elites:[75,150,230,360,440,530,650,720,790,850],
   // [секунда, событие]
   events:[[40,'front'],[100,'ring'],[135,'dogs'],[185,'drop'],[205,'front'],[260,'swarm'],[335,'front'],[375,'bombs'],[415,'ring'],[465,'drop'],[500,'dogs'],[555,'front'],[635,'wall'],[675,'swarm'],[705,'drop'],[740,'ring'],[775,'bombs'],[815,'front'],[865,'wall']],
   bosses:[
-    {t:300,name:'Громила',hp:15000,spd:4.6,dmg:16,r:2.2,h:6,ring:14,rings:1,seq:['aim','slam','ring']},
-    {t:600,name:'Королева роя',hp:60000,spd:4.2,dmg:20,r:2.5,h:6,ring:18,rings:3,seq:['ring','rain','aim','summon']},
-    {t:900,name:'Хозяин квартала',hp:140000,spd:4.8,dmg:22,r:2.6,h:7.5,ring:20,rings:2,seq:['jump','ring','aim','rain','jump','summon']}],
+    {t:300,name:_t('Громила','The Bruiser'),hp:15000,spd:4.6,dmg:16,r:2.2,h:6,ring:14,rings:1,seq:['aim','slam','ring']},
+    {t:600,name:_t('Королева роя','Swarm Queen'),hp:60000,spd:4.2,dmg:20,r:2.5,h:6,ring:18,rings:3,seq:['ring','rain','aim','summon']},
+    {t:900,name:_t('Хозяин квартала','Lord of the Block'),hp:140000,spd:4.8,dmg:22,r:2.6,h:7.5,ring:20,rings:2,seq:['jump','ring','aim','rain','jump','summon']}],
   // время суток: небо, туман, солнце, свет; night зажигает окна и фонари
   looks:[
     {t:0,fog:0xf0c795,top:0x3c8ea6,cloud:0xffdcb0,sun:0xffd59c,si:2.9,hs:0xdcebf0,hg:0xb39a78,hi:1.35,rim:0xffdca0,night:0},
@@ -143,14 +150,14 @@ const LEVELS=[{
     {t:820,fog:0x3f7a8c,top:0x1a3560,cloud:0x6fa3b8,sun:0xb0e0f0,si:1.6,hs:0x98c4dc,hg:0x54707a,hi:1.35,rim:0x9ff0e8,night:1},
     {t:900,fog:0xf0a98c,top:0x5478b0,cloud:0xffc4ac,sun:0xffc89a,si:2.3,hs:0xe0d4e8,hg:0x9c8478,hi:1.3,rim:0xffd0a8,night:.4}]
 },{
-  name:'Кристальная пустошь',win:'Пустошь спасена!',desert:1,rift:20,lamp:0x5fe8dc,wallc:0x3fd8d0,
+  name:_t('Кристальная пустошь','Crystal Wasteland'),win:_t('Пустошь спасена!','The wasteland is saved!'),desert:1,rift:20,lamp:0x5fe8dc,wallc:0x3fd8d0,
   waves:[['drifter',0,9],['shard',20,4],['beetle',50,2],['scorp',95,2.4],['jelly',145,2.5],['ray',215,2.4],['golem',345,2],['worm',440,1.8]],
   elites:[75,150,230,360,440,530,650,720,790,850],elk:['beetle','jelly','scorp','golem'],
   events:[[40,'march'],[100,'ring2'],[125,'stings'],[170,'jellies'],[185,'drop'],[240,'rays'],[270,'march'],[335,'march'],[375,'roll'],[415,'ring2'],[465,'drop'],[500,'stings'],[555,'rays'],[635,'golems'],[675,'jellies'],[705,'drop'],[740,'ring2'],[775,'roll'],[815,'march'],[865,'golems']],
   bosses:[
-    {t:300,m:3,name:'Кристальный страж',hp:16000,spd:4.8,dmg:16,r:2.4,h:5,ring:14,rings:1,seq:['aim','slam','aim','ring']},
-    {t:600,m:4,name:'Пожиратель песка',hp:60000,spd:4.4,stop:3.1,dmg:19,r:2.3,h:7,ring:18,rings:2,seq:['vortex','ring','dive','rain']},
-    {t:900,m:5,name:'Сердце пустоши',hp:135000,spd:4,dmg:20,r:2.4,h:6.6,ring:18,rings:2,orbit:4,adds:['shard','drifter','scorp'],seq:['ring','vortex','rain','aim','summon']}],
+    {t:300,m:3,name:_t('Кристальный страж','Crystal Guardian'),hp:16000,spd:4.8,dmg:16,r:2.4,h:5,ring:14,rings:1,seq:['aim','slam','aim','ring']},
+    {t:600,m:4,name:_t('Пожиратель песка','Sand Devourer'),hp:60000,spd:4.4,stop:3.1,dmg:19,r:2.3,h:7,ring:18,rings:2,seq:['vortex','ring','dive','rain']},
+    {t:900,m:5,name:_t('Сердце пустоши','Heart of the Wasteland'),hp:135000,spd:4,dmg:20,r:2.4,h:6.6,ring:18,rings:2,orbit:4,adds:['shard','drifter','scorp'],seq:['ring','vortex','rain','aim','summon']}],
   // cry – цвет кристаллов
   looks:[
     {t:0,fog:0xffb685,top:0x8a5aa6,cloud:0xffc4b0,sun:0xffcf98,si:2.7,hs:0xf4dcea,hg:0xc49a80,hi:1.3,rim:0xffd0b0,cry:0xf79abb,night:.12},
@@ -160,16 +167,16 @@ const LEVELS=[{
     {t:820,fog:0x5a58a4,top:0x232a68,cloud:0x9a78d0,sun:0xd0c8ff,si:1.7,hs:0xc0c0f0,hg:0x8a80a8,hi:1.75,rim:0xc8b8ff,cry:0x9ad8f0,night:.95},
     {t:900,fog:0xffd9a0,top:0x5cb4c4,cloud:0xffe6c0,sun:0xffe0a0,si:2.4,hs:0xe4ecec,hg:0xc4a488,hi:1.3,rim:0xffe8c0,cry:0x7fe0cc,night:.3}]
 }];
-Object.assign(LEVELS[0],{win:'Квартал спасён!',lamp:0xffc878,wallc:0xff6a2c,elk:['worker','spitter','boar','tank','shield']});LEVELS[0].bosses[2].adds=['runner','hound','worker'];
+Object.assign(LEVELS[0],{win:_t('Квартал спасён!','The block is saved!'),lamp:0xffc878,wallc:0xff6a2c,elk:['worker','spitter','boar','tank','shield']});LEVELS[0].bosses[2].adds=['runner','hound','worker'];
 LEVELS.push({
-  name:'Зимний парк',win:'Парк спасён!',snow:1,wind:34,lamp:0xffd890,wallc:0x8fd0ff,soil:[.93,.97,1],
+  name:_t('Зимний парк','Winter Park'),win:_t('Парк спасён!','The park is saved!'),snow:1,wind:34,lamp:0xffd890,wallc:0x8fd0ff,soil:[.93,.97,1],
   waves:[['snowman',0,9],['ginger',20,4],['penguin',50,2.6],['nut',100,2.2],['ghost',150,3],['gift',215,2.4],['yeti',345,2],['mole',440,2]],
   elites:[75,150,230,360,440,530,650,720,790,850],elk:['penguin','nut','snowman','yeti'],
   events:[[40,'snowmen'],[100,'ring3'],[125,'slide'],[170,'ghosts'],[185,'drop'],[240,'gifts'],[270,'snowmen'],[335,'ring3'],[375,'guard'],[415,'slide'],[465,'drop'],[500,'moles'],[555,'snowmen'],[635,'yetis'],[675,'ghosts'],[705,'drop'],[740,'ring3'],[775,'gifts'],[815,'guard'],[865,'yetis']],
   bosses:[
-    {t:300,m:6,name:'Снежный король',hp:16000,spd:4.4,dmg:16,r:2.3,h:6.5,ring:14,rings:1,seq:['jump','ring','slam']},
-    {t:600,m:7,name:'Генерал Щелкунчик',hp:60000,spd:4.4,dmg:19,r:2.2,h:7,ring:16,rings:3,seq:['ring','aim','rain','aim']},
-    {t:900,m:8,name:'Ледяная королева',hp:135000,spd:4.2,dmg:20,r:2.3,h:6.8,ring:18,rings:2,orbit:5,adds:['ginger','penguin'],seq:['rain','vortex','ring','jump','summon']}],
+    {t:300,m:6,name:_t('Снежный король','Snow King'),hp:16000,spd:4.4,dmg:16,r:2.3,h:6.5,ring:14,rings:1,seq:['jump','ring','slam']},
+    {t:600,m:7,name:_t('Генерал Щелкунчик','General Nutcracker'),hp:60000,spd:4.4,dmg:19,r:2.2,h:7,ring:16,rings:3,seq:['ring','aim','rain','aim']},
+    {t:900,m:8,name:_t('Ледяная королева','Ice Queen'),hp:135000,spd:4.2,dmg:20,r:2.3,h:6.8,ring:18,rings:2,orbit:5,adds:['ginger','penguin'],seq:['rain','vortex','ring','jump','summon']}],
   looks:[
     {t:0,fog:0xd6e8f6,top:0x4f94d4,cloud:0xffffff,sun:0xfff0d0,si:2.5,hs:0xdcecfa,hg:0xa8bcd0,hi:1.25,rim:0xeaf6ff,cry:0x9ad4f4,night:.05},
     {t:250,fog:0xf6c4c4,top:0x6a7ec8,cloud:0xffd0c4,sun:0xffc4a0,si:2.4,hs:0xe8d8f0,hg:0xb0a4bc,hi:1.25,rim:0xffd8d0,cry:0xb4c8fa,night:.35},
@@ -181,81 +188,81 @@ LEVELS.push({
 LEVELS[0].soil=[.5,.4,.3];LEVELS[1].soil=[.94,.8,.6];
 let lvl=0,LV=LEVELS[0],WAVES=LV.waves;
 // событие: надпись, сколько врагов (сразу и ещё +1 за столько секунд), кто, дуга, расстояние
-const EVENTS={drop:{s:'Сброс припасов!'},
-  front:{s:'Зомби идут!',n:[12,30],w:t=>['walker','walker',t>50?'hound':'runner',t>125?'worker':'runner'],arc:2.4,d:[24,30]},
-  ring:{s:'Вас окружают!',n:[20,40],w:()=>['walker','walker','walker','runner'],arc:Math.PI*2,d:[17,20]},
-  dogs:{s:'Стая гончих!',n:[12,70],w:()=>['hound'],arc:1.3,d:[22,30]},
-  swarm:{s:'Рой мух!',n:[18,50],w:()=>['fly'],arc:1.6,d:[20,28]},
-  bombs:{s:'Пауки-бомбы!',n:[5,150],w:()=>['spider'],arc:2.6,d:[18,24]},
-  wall:{s:'Стена щитов!',n:[9,120],w:()=>['shield','shield','worker'],arc:1.7,d:[22,24]},
-  march:{s:'Скитальцы идут!',n:[12,30],w:t=>['drifter','drifter','shard',t>95?'scorp':'shard'],arc:2.4,d:[24,30]},
-  ring2:{s:'Вас окружают!',n:[20,40],w:()=>['drifter','drifter','drifter','shard'],arc:Math.PI*2,d:[17,20]},
-  stings:{s:'Скорпионы!',n:[8,90],w:()=>['scorp'],arc:1.4,d:[22,28]},
-  jellies:{s:'Медузы летят!',n:[7,110],w:()=>['jelly'],arc:1.8,d:[18,24]},
-  rays:{s:'Скаты под песком!',n:[7,120],w:()=>['ray'],arc:3,d:[18,26]},
-  roll:{s:'Жуки катятся!',n:[8,110],w:()=>['beetle'],arc:1.6,d:[20,26]},
-  golems:{s:'Каменный строй!',n:[7,150],w:()=>['golem','golem','beetle'],arc:1.6,d:[21,24]}};
+const EVENTS={drop:{s:_t('Сброс припасов!','Supply drop!')},
+  front:{s:_t('Зомби идут!','Zombies incoming!'),n:[12,30],w:t=>['walker','walker',t>50?'hound':'runner',t>125?'worker':'runner'],arc:2.4,d:[24,30]},
+  ring:{s:_t('Вас окружают!','You are being surrounded!'),n:[20,40],w:()=>['walker','walker','walker','runner'],arc:Math.PI*2,d:[17,20]},
+  dogs:{s:_t('Стая гончих!','Pack of hounds!'),n:[12,70],w:()=>['hound'],arc:1.3,d:[22,30]},
+  swarm:{s:_t('Рой мух!','Swarm of flies!'),n:[18,50],w:()=>['fly'],arc:1.6,d:[20,28]},
+  bombs:{s:_t('Пауки-бомбы!','Spider bombs!'),n:[5,150],w:()=>['spider'],arc:2.6,d:[18,24]},
+  wall:{s:_t('Стена щитов!','Shield wall!'),n:[9,120],w:()=>['shield','shield','worker'],arc:1.7,d:[22,24]},
+  march:{s:_t('Скитальцы идут!','Drifters incoming!'),n:[12,30],w:t=>['drifter','drifter','shard',t>95?'scorp':'shard'],arc:2.4,d:[24,30]},
+  ring2:{s:_t('Вас окружают!','You are being surrounded!'),n:[20,40],w:()=>['drifter','drifter','drifter','shard'],arc:Math.PI*2,d:[17,20]},
+  stings:{s:_t('Скорпионы!','Scorpions!'),n:[8,90],w:()=>['scorp'],arc:1.4,d:[22,28]},
+  jellies:{s:_t('Медузы летят!','Jellyfish incoming!'),n:[7,110],w:()=>['jelly'],arc:1.8,d:[18,24]},
+  rays:{s:_t('Скаты под песком!','Rays under the sand!'),n:[7,120],w:()=>['ray'],arc:3,d:[18,26]},
+  roll:{s:_t('Жуки катятся!','Rolling beetles!'),n:[8,110],w:()=>['beetle'],arc:1.6,d:[20,26]},
+  golems:{s:_t('Каменный строй!','Stone ranks!'),n:[7,150],w:()=>['golem','golem','beetle'],arc:1.6,d:[21,24]}};
 Object.assign(EVENTS,{
-  snowmen:{s:'Снеговики идут!',n:[12,30],w:t=>['snowman','snowman','ginger',t>50?'penguin':'ginger'],arc:2.4,d:[24,30]},
-  ring3:{s:'Вас окружают!',n:[20,40],w:()=>['snowman','snowman','snowman','ginger'],arc:Math.PI*2,d:[17,20]},
-  slide:{s:'Пингвины!',n:[10,80],w:()=>['penguin'],arc:1.4,d:[22,28]},
-  ghosts:{s:'Ледяные призраки!',n:[10,90],w:()=>['ghost'],arc:1.8,d:[18,24]},
-  gifts:{s:'Опасные подарки!',n:[5,150],w:()=>['gift'],arc:2.6,d:[18,24]},
-  guard:{s:'Щелкунчики в строю!',n:[7,130],w:()=>['nut'],arc:1.5,d:[18,22]},
-  moles:{s:'Кроты под снегом!',n:[8,120],w:()=>['mole'],arc:3,d:[18,26]},
-  yetis:{s:'Йети!',n:[7,150],w:()=>['yeti','yeti','penguin'],arc:1.6,d:[21,24]}});
+  snowmen:{s:_t('Снеговики идут!','Snowmen incoming!'),n:[12,30],w:t=>['snowman','snowman','ginger',t>50?'penguin':'ginger'],arc:2.4,d:[24,30]},
+  ring3:{s:_t('Вас окружают!','You are being surrounded!'),n:[20,40],w:()=>['snowman','snowman','snowman','ginger'],arc:Math.PI*2,d:[17,20]},
+  slide:{s:_t('Пингвины!','Penguins!'),n:[10,80],w:()=>['penguin'],arc:1.4,d:[22,28]},
+  ghosts:{s:_t('Ледяные призраки!','Ice ghosts!'),n:[10,90],w:()=>['ghost'],arc:1.8,d:[18,24]},
+  gifts:{s:_t('Опасные подарки!','Dangerous gifts!'),n:[5,150],w:()=>['gift'],arc:2.6,d:[18,24]},
+  guard:{s:_t('Щелкунчики в строю!','Nutcrackers in formation!'),n:[7,130],w:()=>['nut'],arc:1.5,d:[18,22]},
+  moles:{s:_t('Кроты под снегом!','Moles under the snow!'),n:[8,120],w:()=>['mole'],arc:3,d:[18,26]},
+  yetis:{s:_t('Йети!','Yetis!'),n:[7,150],w:()=>['yeti','yeti','penguin'],arc:1.6,d:[21,24]}});
 const TYPES={
-  snowman:{n:'Снеговик',hp:19,spd:4,dmg:12,r:.58,h:2.1,xp:2,c:[.9,.97,1]},
-  ginger:{n:'Пряник',hp:13,spd:6.9,dmg:9,hop:.3,r:.5,h:1.75,xp:2,c:[.95,.65,.35]},
-  penguin:{n:'Пингвин',dash:{w:.45,l:.9,v:16,cd:[2.2,3.6],d:15},slide:1,hp:20,spd:4.4,dmg:9,f:.4,r:.5,h:1.4,xp:3,c:[.6,.8,1]},
-  nut:{n:'Щелкунчик',ai:'spit',bc:[1.5,.3,.25],hp:28,spd:3.2,dmg:10,r:.55,h:2.55,xp:4,c:[1,.4,.35]},
-  ghost:{n:'Ледяной призрак',hint:'Его касание замедляет',air:1,chill:1,hp:17,spd:5.6,dmg:9,r:.55,h:2.2,xp:3,c:[.6,.95,1]},
-  gift:{n:'Подарок-бомба',bomb:1,hop:.5,hp:22,spd:5.8,dmg:19,r:.6,h:1.3,xp:3,c:[1,.35,.5]},
-  yeti:{n:'Йети',ai:'slam',hp:110,spd:3.1,dmg:20,f:.45,r:1,h:2.9,xp:9,c:[.8,.92,1]},
-  mole:{n:'Снежный крот',hint:'Он прыгает из-под снега',ai:'leap',sub:1,hp:32,spd:5.6,dmg:14,f:.3,r:.7,h:1.35,xp:5,c:[.7,.6,.9]},
-  walker:{n:'Зомби',hp:16,spd:3.4,dmg:9,r:.55,h:2,xp:2,c:[.65,.95,.6]},
-  runner:{n:'Бегун',hp:11,spd:6.2,dmg:7,r:.5,h:2,xp:2,c:[1,.5,.4]},
-  hound:{n:'Гончая',hp:8,spd:6.6,dmg:4,f:.65,r:.5,h:1.3,xp:2,c:[.75,.8,.9]},
-  worker:{n:'Строитель',hp:38,spd:3,dmg:11,r:.6,h:2.2,xp:5,c:[1,.75,.25]},
-  fly:{n:'Муха',air:1,hp:7,spd:5.4,dmg:5,r:.5,h:2.1,xp:1,c:[1,.5,.85]},
-  spitter:{n:'Плевака',ai:'spit',hp:15,spd:3,dmg:7,r:.55,h:2.2,xp:3,c:[.75,.6,1]},
-  spider:{n:'Паук-бомба',bomb:1,hp:18,spd:5,dmg:14,r:.6,h:1.2,xp:3,c:[1,.6,.2]},
-  plant:{n:'Растение',hp:34,spd:3,dmg:7,r:.65,h:2.1,xp:5,c:[.7,.4,.9]},
-  tank:{n:'Толстяк',hp:80,spd:2.5,dmg:16,f:.45,r:.95,h:2.7,xp:9,c:[1,.8,.4]},
-  boar:{n:'Кабан',dash:{w:.7,l:.9,v:15,cd:[4,6],d:15},hp:45,spd:3.2,dmg:12,f:.7,r:.8,h:1.6,xp:7,c:[.95,.7,.65]},
-  shield:{n:'Щитоносец',hint:'Щит держит дробь',hp:70,spd:3,dmg:13,f:.35,r:.7,h:2.2,xp:7,c:[.6,.85,.95]},
-  drifter:{n:'Скиталец',hp:16,spd:3.4,dmg:9,r:.55,h:2,xp:2,c:[.9,.75,1]},
-  shard:{n:'Осколок',hp:11,spd:6,dmg:6,hop:.55,r:.5,h:1.6,xp:2,c:[1,.65,.85]},
-  beetle:{n:'Кристальный жук',dash:{w:.6,l:1.1,v:13,cd:[4,6],d:15},roll:.75,hp:26,spd:3.2,dmg:9,f:.5,r:.75,h:1.5,xp:4,c:[.4,.9,.8]},
-  scorp:{n:'Скорпион',dash:{w:.45,l:.4,v:15,cd:[2.4,4],d:8},hp:24,spd:3.8,dmg:9,f:.6,r:.65,h:1.5,xp:4,c:[1,.7,.35]},
-  jelly:{n:'Медуза',air:1,ai:'spit',bc:[.35,1.2,1.1],hp:16,spd:3,dmg:7,r:.6,h:2.5,xp:3,c:[.75,.65,1]},
-  ray:{n:'Песчаный скат',hint:'Он прыгает из песка',ai:'leap',sub:1,hp:22,spd:4.2,dmg:10,f:.4,r:.75,h:1.1,xp:4,c:[.5,.75,1]},
-  golem:{n:'Каменный голем',ai:'slam',hp:90,spd:2.4,dmg:15,f:.45,r:1,h:2.9,xp:9,c:[1,.8,.6]},
-  worm:{n:'Светящийся червь',hint:'Бейте, когда вынырнет',ai:'dig',sub:1,hp:55,spd:5.4,dmg:12,f:.3,r:.7,h:2.6,xp:7,c:[1,.8,.65]}
+  snowman:{n:_t('Снеговик','Snowman'),hp:19,spd:4,dmg:12,r:.58,h:2.1,xp:2,c:[.9,.97,1]},
+  ginger:{n:_t('Пряник','Gingerbread Man'),hp:13,spd:6.9,dmg:9,hop:.3,r:.5,h:1.75,xp:2,c:[.95,.65,.35]},
+  penguin:{n:_t('Пингвин','Penguin'),dash:{w:.45,l:.9,v:16,cd:[2.2,3.6],d:15},slide:1,hp:20,spd:4.4,dmg:9,f:.4,r:.5,h:1.4,xp:3,c:[.6,.8,1]},
+  nut:{n:_t('Щелкунчик','Nutcracker'),ai:'spit',bc:[1.5,.3,.25],hp:28,spd:3.2,dmg:10,r:.55,h:2.55,xp:4,c:[1,.4,.35]},
+  ghost:{n:_t('Ледяной призрак','Ice Ghost'),hint:_t('Его касание замедляет','Its touch slows you'),air:1,chill:1,hp:17,spd:5.6,dmg:9,r:.55,h:2.2,xp:3,c:[.6,.95,1]},
+  gift:{n:_t('Подарок-бомба','Gift Bomb'),bomb:1,hop:.5,hp:22,spd:5.8,dmg:19,r:.6,h:1.3,xp:3,c:[1,.35,.5]},
+  yeti:{n:_t('Йети','Yeti'),ai:'slam',hp:110,spd:3.1,dmg:20,f:.45,r:1,h:2.9,xp:9,c:[.8,.92,1]},
+  mole:{n:_t('Снежный крот','Snow Mole'),hint:_t('Он прыгает из-под снега','It leaps from under the snow'),ai:'leap',sub:1,hp:32,spd:5.6,dmg:14,f:.3,r:.7,h:1.35,xp:5,c:[.7,.6,.9]},
+  walker:{n:_t('Зомби','Zombie'),hp:16,spd:3.4,dmg:9,r:.55,h:2,xp:2,c:[.65,.95,.6]},
+  runner:{n:_t('Бегун','Runner'),hp:11,spd:6.2,dmg:7,r:.5,h:2,xp:2,c:[1,.5,.4]},
+  hound:{n:_t('Гончая','Hound'),hp:8,spd:6.6,dmg:4,f:.65,r:.5,h:1.3,xp:2,c:[.75,.8,.9]},
+  worker:{n:_t('Строитель','Builder'),hp:38,spd:3,dmg:11,r:.6,h:2.2,xp:5,c:[1,.75,.25]},
+  fly:{n:_t('Муха','Fly'),air:1,hp:7,spd:5.4,dmg:5,r:.5,h:2.1,xp:1,c:[1,.5,.85]},
+  spitter:{n:_t('Плевака','Spitter'),ai:'spit',hp:15,spd:3,dmg:7,r:.55,h:2.2,xp:3,c:[.75,.6,1]},
+  spider:{n:_t('Паук-бомба','Spider Bomb'),bomb:1,hp:18,spd:5,dmg:14,r:.6,h:1.2,xp:3,c:[1,.6,.2]},
+  plant:{n:_t('Растение','Plant'),hp:34,spd:3,dmg:7,r:.65,h:2.1,xp:5,c:[.7,.4,.9]},
+  tank:{n:_t('Толстяк','Fatso'),hp:80,spd:2.5,dmg:16,f:.45,r:.95,h:2.7,xp:9,c:[1,.8,.4]},
+  boar:{n:_t('Кабан','Boar'),dash:{w:.7,l:.9,v:15,cd:[4,6],d:15},hp:45,spd:3.2,dmg:12,f:.7,r:.8,h:1.6,xp:7,c:[.95,.7,.65]},
+  shield:{n:_t('Щитоносец','Shield Bearer'),hint:_t('Щит держит дробь','The shield blocks pellets'),hp:70,spd:3,dmg:13,f:.35,r:.7,h:2.2,xp:7,c:[.6,.85,.95]},
+  drifter:{n:_t('Скиталец','Drifter'),hp:16,spd:3.4,dmg:9,r:.55,h:2,xp:2,c:[.9,.75,1]},
+  shard:{n:_t('Осколок','Shard'),hp:11,spd:6,dmg:6,hop:.55,r:.5,h:1.6,xp:2,c:[1,.65,.85]},
+  beetle:{n:_t('Кристальный жук','Crystal Beetle'),dash:{w:.6,l:1.1,v:13,cd:[4,6],d:15},roll:.75,hp:26,spd:3.2,dmg:9,f:.5,r:.75,h:1.5,xp:4,c:[.4,.9,.8]},
+  scorp:{n:_t('Скорпион','Scorpion'),dash:{w:.45,l:.4,v:15,cd:[2.4,4],d:8},hp:24,spd:3.8,dmg:9,f:.6,r:.65,h:1.5,xp:4,c:[1,.7,.35]},
+  jelly:{n:_t('Медуза','Jellyfish'),air:1,ai:'spit',bc:[.35,1.2,1.1],hp:16,spd:3,dmg:7,r:.6,h:2.5,xp:3,c:[.75,.65,1]},
+  ray:{n:_t('Песчаный скат','Sand Ray'),hint:_t('Он прыгает из песка','It leaps out of the sand'),ai:'leap',sub:1,hp:22,spd:4.2,dmg:10,f:.4,r:.75,h:1.1,xp:4,c:[.5,.75,1]},
+  golem:{n:_t('Каменный голем','Stone Golem'),ai:'slam',hp:90,spd:2.4,dmg:15,f:.45,r:1,h:2.9,xp:9,c:[1,.8,.6]},
+  worm:{n:_t('Светящийся червь','Glowing Worm'),hint:_t('Бейте, когда вынырнет','Hit it when it surfaces'),ai:'dig',sub:1,hp:55,spd:5.4,dmg:12,f:.3,r:.7,h:2.6,xp:7,c:[1,.8,.65]}
 };
 // Множители урона по уровням – из game-data.json
 const SK={
-  gun:{n:'Дробовик',i:'🔫',act:1,atk:[1,1.25,1.5,1.75,2],ea:2,need:'attack',d:'Стреляет туда, куда вы целитесь',up:'+3 дробины, больше урона',en:'Шестиствольник',ed:'Непрерывный огонь с малым разбросом. Держите кнопку мыши'},
-  tops:{n:'Волчки',i:'🌀',act:1,atk:[.5,.6,.7,.9,.9],ea:.9,need:'duration',d:'Кружат вокруг, толкают врагов и ловят снаряды',up:'+1 волчок, быстрее вращение',en:'Вечный круг',ed:'Волчки больше не исчезают'},
-  bolt:{n:'Молния',i:'⚡',act:1,atk:[1.8,2.2,2.7,3.1,3.6],ea:3.6,need:'cooldown',d:'Сама бьёт с неба, достаёт и тех, кто сзади',up:'+1 разряд, больше урона',en:'Гроза',ed:'Больше разрядов и ударная волна вокруг вас'},
-  fire:{n:'Горючая смесь',i:'🔥',act:1,atk:[.6,.8,.9,1.1,1.2],ea:1.2,need:'gold',d:'Бросает бутылки вперёд и поджигает землю',up:'+1 бутылка, шире огонь',en:'Синее пламя',ed:'Кольцо огня идёт за вами и замедляет врагов'},
-  field:{n:'Силовое поле',i:'🔵',act:1,atk:[1,1.5,2,2.25,2.5],ea:2.5,need:'regen',d:'Ранит всех, кто подошёл близко, даже со спины',up:'Шире поле, больше урона',en:'Барьер',ed:'Поле сильно замедляет врагов'},
-  rocket:{n:'Ракета',i:'🚀',act:1,atk:[2,4,4,6,6],ea:20,need:'area',d:'Сама летит в ближайшего врага и взрывается',up:'Сильнее взрыв, больше ракет',en:'Акула',ed:'Одна огромная ракета со взрывом на пол-улицы'},
-  rang:{n:'Бумеранг',i:'🪃',act:1,atk:[2.4,2.4,4.8,4.8,6],ea:6,need:'magnet',d:'Улетает вперёд и возвращается, пробивая всех',up:'Больше урона и бумерангов',en:'Магнитный вихрь',ed:'Бумеранги летят во все стороны широкой спиралью'},
-  ball:{n:'Мяч',i:'⚽',act:1,atk:[6,6,8,10,10],ea:10,need:'speed',d:'Отскакивает от врага к врагу',up:'Больше урона и мячей',en:'Квантовый мяч',ed:'Шесть очень быстрых мячей'},
-  brick:{n:'Кирпич',i:'🧱',act:1,atk:[2,3,4,5,6],ea:6,need:'health',d:'Падает врагам на голову и отбрасывает',up:'+1 кирпич, больше урона',en:'Гиря в тонну',ed:'Восемь гирь падают кольцом вокруг вас'},
-  drone:{n:'Дрон',i:'🛸',act:1,atk:[1,2,2,3,5],ea:5,need:'armor',d:'Летает рядом и пускает маленькие ракеты',up:'Больше ракет и урона',en:'Разрушитель',ed:'Два дрона и вдвое больше ракет'},
-  area:{n:'Топливо',i:'⛽',d:'Взрывы, огонь и поле шире на 10% за уровень'},
-  armor:{n:'Доспех',i:'🛡️',d:'Получаемый урон −8% за уровень'},
-  attack:{n:'Мощные патроны',i:'💥',d:'Урон +10% за уровень'},
-  duration:{n:'Браслет',i:'⏳',d:'Эффекты длятся на 10% дольше за уровень'},
-  cooldown:{n:'Энергокуб',i:'🧊',d:'Перезарядка быстрее на 8% за уровень'},
-  gold:{n:'Канистра',i:'🛢️',d:'Монеты +8% за уровень'},
-  regen:{n:'Энергетик',i:'🥤',d:'Лечит 1% здоровья за уровень каждые 5 секунд'},
-  exp:{n:'Старый свиток',i:'📜',d:'Опыт +8% за уровень'},
-  health:{n:'Тренировки',i:'❤️',d:'Здоровье +20% за уровень'},
-  magnet:{n:'Магнит',i:'🧲',d:'Радиус сбора +100% за уровень'},
-  speed:{n:'Кроссовки',i:'👟',d:'Скорость бега +10% за уровень'}
+  gun:{n:_t('Дробовик','Shotgun'),i:'🔫',act:1,atk:[1,1.25,1.5,1.75,2],ea:2,need:'attack',d:_t('Стреляет туда, куда вы целитесь','Shoots where you aim'),up:_t('+3 дробины, больше урона','+3 pellets, more damage'),en:_t('Шестиствольник','Six-Barrel'),ed:_t('Непрерывный огонь с малым разбросом. Держите кнопку мыши','Continuous fire with a tight spread. Hold the mouse button')},
+  tops:{n:_t('Волчки','Spinners'),i:'🌀',act:1,atk:[.5,.6,.7,.9,.9],ea:.9,need:'duration',d:_t('Кружат вокруг, толкают врагов и ловят снаряды','Circle around you, push enemies and block projectiles'),up:_t('+1 волчок, быстрее вращение','+1 spinner, faster spin'),en:_t('Вечный круг','Endless Circle'),ed:_t('Волчки больше не исчезают','Spinners never disappear')},
+  bolt:{n:_t('Молния','Lightning'),i:'⚡',act:1,atk:[1.8,2.2,2.7,3.1,3.6],ea:3.6,need:'cooldown',d:_t('Сама бьёт с неба, достаёт и тех, кто сзади','Strikes from the sky on its own, even behind you'),up:_t('+1 разряд, больше урона','+1 bolt, more damage'),en:_t('Гроза','Thunderstorm'),ed:_t('Больше разрядов и ударная волна вокруг вас','More bolts and a shockwave around you')},
+  fire:{n:_t('Горючая смесь','Firebomb'),i:'🔥',act:1,atk:[.6,.8,.9,1.1,1.2],ea:1.2,need:'gold',d:_t('Бросает бутылки вперёд и поджигает землю','Throws bottles ahead and sets the ground on fire'),up:_t('+1 бутылка, шире огонь','+1 bottle, wider fire'),en:_t('Синее пламя','Blue Flame'),ed:_t('Кольцо огня идёт за вами и замедляет врагов','A ring of fire follows you and slows enemies')},
+  field:{n:_t('Силовое поле','Force Field'),i:'🔵',act:1,atk:[1,1.5,2,2.25,2.5],ea:2.5,need:'regen',d:_t('Ранит всех, кто подошёл близко, даже со спины','Hurts everyone who gets close, even from behind'),up:_t('Шире поле, больше урона','Wider field, more damage'),en:_t('Барьер','Barrier'),ed:_t('Поле сильно замедляет врагов','The field slows enemies a lot')},
+  rocket:{n:_t('Ракета','Rocket'),i:'🚀',act:1,atk:[2,4,4,6,6],ea:20,need:'area',d:_t('Сама летит в ближайшего врага и взрывается','Flies at the nearest enemy and explodes'),up:_t('Сильнее взрыв, больше ракет','Bigger blast, more rockets'),en:_t('Акула','Shark'),ed:_t('Одна огромная ракета со взрывом на пол-улицы','One huge rocket that blows up half the street')},
+  rang:{n:_t('Бумеранг','Boomerang'),i:'🪃',act:1,atk:[2.4,2.4,4.8,4.8,6],ea:6,need:'magnet',d:_t('Улетает вперёд и возвращается, пробивая всех','Flies out and back, hitting everyone on the way'),up:_t('Больше урона и бумерангов','More damage and boomerangs'),en:_t('Магнитный вихрь','Magnetic Vortex'),ed:_t('Бумеранги летят во все стороны широкой спиралью','Boomerangs fly in every direction in a wide spiral')},
+  ball:{n:_t('Мяч','Ball'),i:'⚽',act:1,atk:[6,6,8,10,10],ea:10,need:'speed',d:_t('Отскакивает от врага к врагу','Bounces from enemy to enemy'),up:_t('Больше урона и мячей','More damage and balls'),en:_t('Квантовый мяч','Quantum Ball'),ed:_t('Шесть очень быстрых мячей','Six very fast balls')},
+  brick:{n:_t('Кирпич','Brick'),i:'🧱',act:1,atk:[2,3,4,5,6],ea:6,need:'health',d:_t('Падает врагам на голову и отбрасывает','Drops on enemies’ heads and knocks them back'),up:_t('+1 кирпич, больше урона','+1 brick, more damage'),en:_t('Гиря в тонну','One-Ton Weight'),ed:_t('Восемь гирь падают кольцом вокруг вас','Eight weights fall in a ring around you')},
+  drone:{n:_t('Дрон','Drone'),i:'🛸',act:1,atk:[1,2,2,3,5],ea:5,need:'armor',d:_t('Летает рядом и пускает маленькие ракеты','Hovers nearby and fires small rockets'),up:_t('Больше ракет и урона','More rockets and damage'),en:_t('Разрушитель','Destroyer'),ed:_t('Два дрона и вдвое больше ракет','Two drones and twice the rockets')},
+  area:{n:_t('Топливо','Fuel'),i:'⛽',d:_t('Взрывы, огонь и поле шире на 10% за уровень','Blasts, fire and field are 10% wider per level')},
+  armor:{n:_t('Доспех','Plating'),i:'🛡️',d:_t('Получаемый урон −8% за уровень','Damage taken −8% per level')},
+  attack:{n:_t('Мощные патроны','Power Rounds'),i:'💥',d:_t('Урон +10% за уровень','Damage +10% per level')},
+  duration:{n:_t('Браслет','Bracelet'),i:'⏳',d:_t('Эффекты длятся на 10% дольше за уровень','Effects last 10% longer per level')},
+  cooldown:{n:_t('Энергокуб','Energy Cube'),i:'🧊',d:_t('Перезарядка быстрее на 8% за уровень','Cooldowns 8% faster per level')},
+  gold:{n:_t('Канистра','Oil Can'),i:'🛢️',d:_t('Монеты +8% за уровень','Coins +8% per level')},
+  regen:{n:_t('Энергетик','Energy Drink'),i:'🥤',d:_t('Лечит 1% здоровья за уровень каждые 5 секунд','Heals 1% health per level every 5 seconds')},
+  exp:{n:_t('Старый свиток','Old Scroll'),i:'📜',d:_t('Опыт +8% за уровень','XP +8% per level')},
+  health:{n:_t('Тренировки','Workout'),i:'❤️',d:_t('Здоровье +20% за уровень','Health +20% per level')},
+  magnet:{n:_t('Магнит','Magnet'),i:'🧲',d:_t('Радиус сбора +100% за уровень','Pickup range +100% per level')},
+  speed:{n:_t('Кроссовки','Sneakers'),i:'👟',d:_t('Скорость бега +10% за уровень','Run speed +10% per level')}
 };
 const $=s=>document.querySelector(s), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2, EYE=1.65;
@@ -768,25 +775,25 @@ const DEVM=location.hash==='#dev',SAVE=DEVM?'kvartal.dev':'kvartal.save',NEWP={v
 /* ================= СНАРЯЖЕНИЕ =================
    st – свойства выстрела: пули, разброс, урон, пауза, сколько врагов пробивает, множитель в голову, толчок */
 const WP=[
-  {id:'shotgun',n:'Дробовик',i:'🔫',c:0,d:'Много дробин веером. Силён вблизи.',sk:{n:'Дробовик',i:'🔫',up:'+3 дробины, больше урона',en:'Шестиствольник',ed:'Непрерывный огонь с малым разбросом. Держите кнопку мыши'},
+  {id:'shotgun',n:_t('Дробовик','Shotgun'),i:'🔫',c:0,d:_t('Много дробин веером. Силён вблизи.','A wide spray of pellets. Strong up close.'),sk:{n:_t('Дробовик','Shotgun'),i:'🔫',up:_t('+3 дробины, больше урона','+3 pellets, more damage'),en:_t('Шестиствольник','Six-Barrel'),ed:_t('Непрерывный огонь с малым разбросом. Держите кнопку мыши','Continuous fire with a tight spread. Hold the mouse button')},
    st:(l,e)=>e?{n:6,sp:.028,m:2,cd:.13,pc:1,hd:2,k:1.1}:{n:3*l,sp:.05+l*.0066,m:.75+l*.25,cd:.72,pc:1,hd:2,k:1.8}},
-  {id:'revolver',n:'Револьвер',i:'⭐',c:500,d:'Точный. В голову бьёт втрое сильнее.',sk:{n:'Револьвер',i:'⭐',up:'Больше урона, пробивает больше врагов',en:'Золотой револьвер',ed:'Стреляет вдвое чаще и пробивает шестерых'},
+  {id:'revolver',n:_t('Револьвер','Revolver'),i:'⭐',c:500,d:_t('Точный. В голову бьёт втрое сильнее.','Accurate. Headshots deal triple damage.'),sk:{n:_t('Револьвер','Revolver'),i:'⭐',up:_t('Больше урона, пробивает больше врагов','More damage, pierces more enemies'),en:_t('Золотой револьвер','Golden Revolver'),ed:_t('Стреляет вдвое чаще и пробивает шестерых','Fires twice as fast and pierces six enemies')},
    st:(l,e)=>e?{n:1,sp:.006,m:20,cd:.24,pc:6,hd:3,k:6}:{n:1,sp:.008,m:[2.6,4.6,7,9.8,13][l-1],cd:.42,pc:1+l,hd:3,k:6}},
-  {id:'smg',n:'Автомат',i:'🌪️',c:900,d:'Стреляет без остановки, пока держите кнопку.',sk:{n:'Автомат',i:'🌪️',up:'Быстрее и сильнее',en:'Ураган',ed:'Три пули сразу и огромная скорость'},
+  {id:'smg',n:_t('Автомат','Submachine Gun'),i:'🌪️',c:900,d:_t('Стреляет без остановки, пока держите кнопку.','Keeps firing while you hold the button.'),sk:{n:_t('Автомат','Submachine Gun'),i:'🌪️',up:_t('Быстрее и сильнее','Faster and stronger'),en:_t('Ураган','Hurricane'),ed:_t('Три пули сразу и огромная скорость','Three bullets at once at a huge fire rate')},
    st:(l,e)=>e?{n:3,sp:.03,m:2.1,cd:.075,pc:1,hd:2,k:1}:{n:l>2?2:1,sp:.022+(l>2?.008:0),m:[.62,1,1.05,1.4,1.8][l-1],cd:.125-l*.006,pc:1,hd:2,k:1.2}},
-  {id:'bow',n:'Арбалет',i:'🏹',c:1400,d:'Одна стрела пробивает всех на пути.',sk:{n:'Арбалет',i:'🏹',up:'Больше урона, с 3 уровня две стрелы',en:'Громовая баллиста',ed:'Пять стрел веером, каждая пробивает всех'},
+  {id:'bow',n:_t('Арбалет','Crossbow'),i:'🏹',c:1400,d:_t('Одна стрела пробивает всех на пути.','One bolt pierces everyone in its path.'),sk:{n:_t('Арбалет','Crossbow'),i:'🏹',up:_t('Больше урона, с 3 уровня две стрелы','More damage, two bolts from level 3'),en:_t('Громовая баллиста','Thunder Ballista'),ed:_t('Пять стрел веером, каждая пробивает всех','A fan of five bolts, each pierces everyone')},
    st:(l,e)=>e?{n:5,sp:.05,fan:.09,m:11,cd:.6,pc:99,hd:2.2,k:7}:{n:l>2?2:1,sp:.006,fan:.05,m:[4,7,6.5,9,12][l-1],cd:.95,pc:99,hd:2.2,k:7}}];
 const AR=[
-  {id:'jacket',n:'Куртка',i:'🧥',c:0,d:'Обычная куртка. Здоровье +5%.',hp:.05},
-  {id:'vest',n:'Бронежилет',i:'🦺',c:400,d:'Получаемый урон −12%.',dr:.12},
-  {id:'cloak',n:'Плащ охотника',i:'🥷',c:800,d:'Скорость +8%, урон в голову +25%.',sp:.08,hd:.25},
-  {id:'knight',n:'Рыцарские латы',i:'🛡️',c:1200,d:'Здоровье +35%, но скорость −5%.',hp:.35,slow:.05},
-  {id:'crystal',n:'Кристальный доспех',i:'💎',c:2000,d:'Здоровье +15%. При ударе по вам осколки бьют всех рядом.',hp:.15,th:4}];
+  {id:'jacket',n:_t('Куртка','Jacket'),i:'🧥',c:0,d:_t('Обычная куртка. Здоровье +5%.','A plain jacket. Health +5%.'),hp:.05},
+  {id:'vest',n:_t('Бронежилет','Bulletproof Vest'),i:'🦺',c:400,d:_t('Получаемый урон −12%.','Damage taken −12%.'),dr:.12},
+  {id:'cloak',n:_t('Плащ охотника','Hunter’s Cloak'),i:'🥷',c:800,d:_t('Скорость +8%, урон в голову +25%.','Speed +8%, headshot damage +25%.'),sp:.08,hd:.25},
+  {id:'knight',n:_t('Рыцарские латы','Knight Armor'),i:'🛡️',c:1200,d:_t('Здоровье +35%, но скорость −5%.','Health +35%, but speed −5%.'),hp:.35,slow:.05},
+  {id:'crystal',n:_t('Кристальный доспех','Crystal Armor'),i:'💎',c:2000,d:_t('Здоровье +15%. При ударе по вам осколки бьют всех рядом.','Health +15%. When you are hit, shards strike everyone nearby.'),hp:.15,th:4}];
 const AM=[
-  {id:'clover',n:'Клевер',i:'🍀',c:0,d:'Монет на 10% больше.',gold:.1},
-  {id:'horseshoe',n:'Подкова-магнит',i:'🧲',c:300,d:'Кристаллы опыта летят к вам издалека: радиус +40%.',mag:.4},
-  {id:'owl',n:'Мудрая сова',i:'🦉',c:700,d:'Опыта на 12% больше.',xp:.12},
-  {id:'heart',n:'Живое сердце',i:'💗',c:1000,d:'Лечит 1,5% здоровья каждые 5 секунд.',reg:.015}];
+  {id:'clover',n:_t('Клевер','Clover'),i:'🍀',c:0,d:_t('Монет на 10% больше.','10% more coins.'),gold:.1},
+  {id:'horseshoe',n:_t('Подкова-магнит','Magnetic Horseshoe'),i:'🧲',c:300,d:_t('Кристаллы опыта летят к вам издалека: радиус +40%.','XP crystals fly to you from afar: range +40%.'),mag:.4},
+  {id:'owl',n:_t('Мудрая сова','Wise Owl'),i:'🦉',c:700,d:_t('Опыта на 12% больше.','12% more XP.'),xp:.12},
+  {id:'heart',n:_t('Живое сердце','Living Heart'),i:'💗',c:1000,d:_t('Лечит 1,5% здоровья каждые 5 секунд.','Heals 1.5% health every 5 seconds.'),reg:.015}];
 const GEAR={wp:WP,ar:AR,am:AM},IMAX=10,ALLI=[...WP,...AR,...AM];
 const il=o=>P.it[o.id]||0, up=o=>1+.1*(il(o)-1), upCost=o=>60+40*il(o);
 // бонус надетой вещи; уровень вещи усиливает его на 10%
@@ -798,12 +805,12 @@ function load(){const p=newP();try{const s=JSON.parse(localStorage.getItem(SAVE)
   p.best=clamp(p.best,1,THMAX);p.threat=clamp(p.threat,1,p.best);p.best2=clamp(p.best2,1,THMAX);p.threat2=clamp(p.threat2,1,p.best2);p.lvl=Math.min(p.lvl,LEVELS.length-1);p.talents=Math.min(p.talents,TMAX);return p}
 let P=load();const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify(P))}catch{}};
 // таланты идут по кругу: сила, выносливость, стойкость, аппетит
-const TAL=[['💪','Сила','атака',2,'+'],['❤️','Выносливость','здоровье',2,'+'],['🛡️','Стойкость','урон по вам',1,'−'],['🍖','Аппетит','лечение от мяса',2,'+']];
+const TAL=[['💪',_t('Сила','Strength'),_t('атака','attack'),2,'+'],['❤️',_t('Выносливость','Stamina'),_t('здоровье','health'),2,'+'],['🛡️',_t('Стойкость','Toughness'),_t('урон по вам','damage taken'),1,'−'],['🍖',_t('Аппетит','Appetite'),_t('лечение от мяса','healing from meat'),2,'+']];
 const tal=i=>Math.floor((P.talents+3-i)/4), price=()=>20+13*(P.talents+1);
 // у каждого уровня своя угроза
 const TH=()=>['threat','threat2','threat3'][lvl],BE=()=>['best','best2','best3'][lvl];
 // особые таланты покупаются за ключи
-const SP=[['🎁','Удачный старт','один навык сразу в начале забега',1],['🔄','Второе мнение','раз за забег можно поменять карточки',1],['🪶','Лёгкие ноги','скорость бега +8%',1],['🥩','Мясник','элитные враги всегда роняют мясо',2],['💫','Второе дыхание','раз за забег смертельный удар оставляет 25% здоровья и 2 секунды защиты',3],['✨','Подъём сил','каждый новый уровень лечит 5%',3],['🎯','Меткость','шанс двойного урона 12% вместо 6%',4],['⚙️','Мастер','перезарядка быстрее на 5%',5]];
+const SP=[['🎁',_t('Удачный старт','Lucky Start'),_t('один навык сразу в начале забега','one free skill at the start of a run'),1],['🔄',_t('Второе мнение','Second Opinion'),_t('раз за забег можно поменять карточки','swap the cards once per run'),1],['🪶',_t('Лёгкие ноги','Light Feet'),_t('скорость бега +8%','run speed +8%'),1],['🥩',_t('Мясник','Butcher'),_t('элитные враги всегда роняют мясо','elite enemies always drop meat'),2],['💫',_t('Второе дыхание','Second Wind'),_t('раз за забег смертельный удар оставляет 25% здоровья и 2 секунды защиты','once per run a deadly hit leaves you 25% health and 2 seconds of protection'),3],['✨',_t('Подъём сил','Energy Surge'),_t('каждый новый уровень лечит 5%','every level-up heals 5%'),3],['🎯',_t('Меткость','Marksmanship'),_t('шанс двойного урона 12% вместо 6%','double damage chance 12% instead of 6%'),4],['⚙️',_t('Мастер','Master'),_t('перезарядка быстрее на 5%','cooldowns 5% faster'),5]];
 const sp=i=>(P.sp>>i)&1;
 const moveK=()=>(1+gv('sp')-gv('slow'))*(sp(2)?1.08:1);
 const baseHp=()=>CFG.heroHp*(1+.02*tal(1))*(1+gv('hp')), baseAtk=()=>CFG.heroAtk*(1+.02*tal(0));
@@ -855,7 +862,7 @@ function drop(x,z,v){if(gems.length>620){pick(gems).v+=v;return}gems.push({x,z,v
 function kill(e,quiet){e.dead=true;const c=TYPES[e.type]?.c||[1,.8,.4];burst(e.x,1.2,e.z,quiet?4:10,c,6);if(e.up>.5&&!e.boss){const q=Math.hypot(e.kx,e.kz)>1?1:0;if(corpses.length<60)corpses.push({k:e.skin,x:e.x,z:e.z,rot:e.rot,s:e.s,t:.95,vx:q?clamp(e.kx,-9,9):0,vz:q?clamp(e.kz,-9,9):0,c:e.tint||WH});splats.push({x:e.x,z:e.z,r:e.r*rnd(.9,1.4),a:rnd(0,6),t:7,c});if(splats.length>85)splats.shift();for(let i=0;i<(quiet?1:3);i++)puff(e.x+rnd(-.4,.4),rnd(.5,1.5),e.z+rnd(-.4,.4),rnd(.16,.3)*(e.s||1),rnd(.35,.6),0,rnd(-1.5,1.5),rnd(.8,2),rnd(-1.5,1.5))}
   if(quiet)return;S.kills++;boom('die',.16,.1,900,.04);
   if(e.boss)return bossDead(e);drop(e.x,e.z,e.xp);if(Math.random()<.011)items.push({k:'coin',x:e.x+.5,z:e.z,v:5});if(Math.random()<.011)items.push({k:'meat',x:e.x,z:e.z});if(e.elite){items.push({k:'chest',x:e.x,z:e.z});if(sp(3))items.push({k:'meat',x:e.x+1.5,z:e.z+1});for(let i=0;i<6;i++)drop(e.x+rnd(-2,2),e.z+rnd(-2,2),6)}}
-function hitHero(d,x,z,src){if(H.inv>0||S.mode!=='play')return;d*=.72*thDmg()*(1-.01*tal(2))*(1-.08*lv('armor'))*(1-gv('dr'));H.hp-=d;const thorn=gv('th');if(thorn){zones.push({x:H.x,z:H.z,r:4.5,t:.3,T:.3,look:'wave'});near(H.x,H.z,4.5,(e,dx,dz)=>hurt(e,thorn*CFG.hpScale(S.t)**.5,'armor',dx*4,dz*4))}S.took[src]=(S.took[src]||0)+d;H.inv=.75;S.shake=.35;S.hx=x;S.hz=z;S.ht=1;$('#hurt').style.opacity=.8;setTimeout(()=>$('#hurt').style.opacity=0,150);snd('ouch',160,.2,'sawtooth',.08,50);if(H.hp<=0){if(sp(4)&&!S.rv){S.rv=1;H.hp=maxHp()*.25;H.inv=2;say('Второе дыхание!');zones.push({x:H.x,z:H.z,r:8,t:.4,T:.4,look:'wave'});near(H.x,H.z,8,(e,dx,dz)=>hurt(e,3,'bomb',dx*3,dz*3));return}H.hp=0;finish(false)}}
+function hitHero(d,x,z,src){if(H.inv>0||S.mode!=='play')return;d*=.72*thDmg()*(1-.01*tal(2))*(1-.08*lv('armor'))*(1-gv('dr'));H.hp-=d;const thorn=gv('th');if(thorn){zones.push({x:H.x,z:H.z,r:4.5,t:.3,T:.3,look:'wave'});near(H.x,H.z,4.5,(e,dx,dz)=>hurt(e,thorn*CFG.hpScale(S.t)**.5,'armor',dx*4,dz*4))}S.took[src]=(S.took[src]||0)+d;H.inv=.75;S.shake=.35;S.hx=x;S.hz=z;S.ht=1;$('#hurt').style.opacity=.8;setTimeout(()=>$('#hurt').style.opacity=0,150);snd('ouch',160,.2,'sawtooth',.08,50);if(H.hp<=0){if(sp(4)&&!S.rv){S.rv=1;H.hp=maxHp()*.25;H.inv=2;say(_t('Второе дыхание!','Second wind!'));zones.push({x:H.x,z:H.z,r:8,t:.4,T:.4,look:'wave'});near(H.x,H.z,8,(e,dx,dz)=>hurt(e,3,'bomb',dx*3,dz*3));return}H.hp=0;finish(false)}}
 function nearest(n,r){const a=[];near(H.x,H.z,r,(e,dx,dz)=>{a.push([dx*dx+dz*dz,e])});a.sort((p,q)=>p[0]-q[0]);return a.slice(0,n).map(p=>p[1])}
 function strike(x,z,r,m){const b=bolts.find(b=>b.userData.t<=0);if(b){b.visible=true;b.userData.t=.18;b.position.set(x,0,z);b.rotation.y=rnd(0,6)}zones.push({x,z,r,t:.2,T:.2,look:'zap'});burst(x,.3,z,6,[.6,.85,1.4],6);near(x,z,r,(e,dx,dz)=>hurt(e,m,'bolt',dx*2,dz*2));boom('zap',.35,.13,3200,.07)}
 const ready=(id,t,dt)=>{S.cd[id]=(S.cd[id]??.3)-dt;if(S.cd[id]<=0){S.cd[id]=t*cdr();return true}return false};
@@ -903,7 +910,7 @@ function startBoss(n){S.bi=n+1;const D=LV.bosses[n];for(const e of foes)kill(e,t
   const hp=D.hp*thHp();boss={boss:true,n,type:'boss',x:H.x-Math.sin(H.yaw)*16,z:H.z-Math.cos(H.yaw)*16,r:D.r,h:D.h,hp,max:hp,spd:D.spd,dmg:D.dmg,jy:0,D,kx:0,kz:0,flash:0,slow:0,rot:0,up:0,gT:0,fT:0,st:'chase',tm:2.2,i:0,xp:0,ph:0};foes.push(boss);bmesh(boss).visible=true;
   $('#boss').style.display='block';$('#boss span').textContent=D.name;say(`⚠️ ${D.name}!`,1);snd('boss',90,1,'sawtooth',.14,40)}
 function bossDead(e){bmesh(e).visible=false;{const f=['k1','k2','k3'][lvl],b=1<<((S.threat-1)*3+e.n);if(!(P[f]&b)){P[f]|=b;P.keys++;S.keys=(S.keys||0)+1;store()}}boss=null;arena=null;wall.visible=line.visible=false;bullets=[];zones=[];$('#boss').style.display='none';burst(e.x,2.5,e.z,120,[1,.75,.35],12);for(let i=0;i<4;i++)fireball(e.x+rnd(-2,2),e.z+rnd(-2,2),4,rnd(1,4));boom('fall',1.2,.4,900);S.shake=.8;for(const f of foes)if(!f.dead)kill(f,true);
-  if(S.bi>=LV.bosses.length){finish(true)}else{items.push({k:'chest',x:e.x,z:e.z});for(let i=0;i<20;i++)drop(e.x+rnd(-4,4),e.z+rnd(-4,4),6);say('Босс побеждён! Заберите сундук')}}
+  if(S.bi>=LV.bosses.length){finish(true)}else{items.push({k:'chest',x:e.x,z:e.z});for(let i=0;i<20;i++)drop(e.x+rnd(-4,4),e.z+rnd(-4,4),6);say(_t('Босс побеждён! Заберите сундук','Boss defeated! Grab the chest'))}}
 function shootRing(b,n,off,sp=9){for(let i=0;i<n;i++){const a=off+i/n*TAU;bullets.push({x:b.x,z:b.z,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,t:5,d:12})}snd('ring',300,.25,'square',.06,140)}
 const slam=(x,z,r,t,d)=>zones.push({x,z,r,t,T:t,d,look:'warn'});
 function bossAI(b,dt){const dx=H.x-b.x,dz=H.z-b.z,d=Math.hypot(dx,dz)||1;b.tm-=dt;const go=(s,t)=>{b.st=s;b.tm=t};
@@ -934,7 +941,7 @@ function update(dt){
   H.x+=(cy*ix+sy*iz)*hs*dt;H.z+=(-sy*ix+cy*iz)*hs*dt;H.moving=il>.1;if(H.moving&&H.y<=0)H.walk+=dt*hs*1.25;
   S.cold-=dt;
   // метель: ветер сносит и прячет даль
-  if(LV.wind){if(S.gust>0){S.gust-=dt;const k=Math.min(1,S.gust,6.5-S.gust+.2)*2.3*dt;if(H.y<=0&&!boss){H.x+=Math.sin(S.windA)*k;H.z+=Math.cos(S.windA)*k}}else if(!boss&&(S.gustT-=dt)<0){S.gustT=LV.wind;S.gust=6.5;S.windA=rnd(0,TAU);say('Метель!');snd('wind',160,3,'sawtooth',.03,420)}}
+  if(LV.wind){if(S.gust>0){S.gust-=dt;const k=Math.min(1,S.gust,6.5-S.gust+.2)*2.3*dt;if(H.y<=0&&!boss){H.x+=Math.sin(S.windA)*k;H.z+=Math.cos(S.windA)*k}}else if(!boss&&(S.gustT-=dt)<0){S.gustT=LV.wind;S.gust=6.5;S.windA=rnd(0,TAU);say(_t('Метель!','Blizzard!'));snd('wind',160,3,'sawtooth',.03,420)}}
   H.jcd-=dt;H.inv-=dt;H.kick*=Math.exp(-9*dt);S.fl=(S.fl||0)-dt;S.mark=(S.mark||0)-dt;S.ht=(S.ht||0)-dt;
   if(input.jump&&H.y<=0&&H.jcd<=0){H.vy=9.5;H.jcd=.9;snd('jump',300,.15,'sine',.06,620)}input.jump=false;
   if(H.y>0||H.vy>0){H.vy-=24*dt;H.y+=H.vy*dt;if(H.y<=0){H.y=0;H.vy=0}}
@@ -944,10 +951,10 @@ function update(dt){
   if(!boss){
     const nb=LV.bosses[S.bi];if(nb&&t>=nb.t)startBoss(S.bi);
     else{S.spawn+=CFG.spawnRate(t)*dt;while(S.spawn>1){S.spawn--;if(foes.length<CFG.maxAlive(t)){const k=pickType(t),[x,z]=k==='plant'?edge(12,18):edge();for(let i=k==='hound'||k==='fly'?2:1;i--;)spawn(k,x+rnd(-1.5,1.5),z+rnd(-1.5,1.5))}}
-      for(const w of WAVES)if(w[1]&&t>=w[1]&&!S.seen.has(w[0])){for(let i=0;i<3;i++)spawn(w[0],...(w[0]==='plant'?edge(11,16):edge(16,22)));say(`Новый враг: ${TYPES[w[0]].n}`+(TYPES[w[0]].hint?'. '+TYPES[w[0]].hint:''))}
+      for(const w of WAVES)if(w[1]&&t>=w[1]&&!S.seen.has(w[0])){for(let i=0;i<3;i++)spawn(w[0],...(w[0]==='plant'?edge(11,16):edge(16,22)));say(`${_t('Новый враг: ','New enemy: ')}${TYPES[w[0]].n}`+(TYPES[w[0]].hint?'. '+TYPES[w[0]].hint:''))}
       if(LV.rift&&t>30&&(S.rift-=dt)<0){S.rift=LV.rift;const a=rnd(0,Math.PI),ox=H.x+rnd(-5,5),oz=H.z+rnd(-5,5);for(let i=-3;i<4;i++)zones.push({x:ox+Math.sin(a)*i*4.4,z:oz+Math.cos(a)*i*4.4,r:2.4,t:1.6+Math.abs(i)*.07,T:1.8,d:14,look:'rift',all:1,a:a+Math.PI/2+(i%2)*.3});snd('rift',90,1.3,'sawtooth',.07,360)}
       if(vents.length&&Math.random()<dt*14){const v=pick(vents);if(Math.hypot(v.x-H.x,v.z-H.z)<34){puff(v.x+rnd(-.2,.2),.8,v.z+rnd(-.2,.2),rnd(.2,.4),rnd(.8,1.3),0,rnd(-.4,.4),rnd(3,5.5),rnd(-.4,.4));if(puffs.length)puffs[puffs.length-1].g=1.15}}
-      if(LV.elites[S.elite]<=t){const k=LV.elk[S.elite++%LV.elk.length];spawn(k,...edge(24,28),{elite:true,hp:TYPES.tank.hp*CFG.hpScale(t)*CFG.eliteHp*thHp(),s:1.8,r:TYPES[k].r*1.7,spd:3.6,dmg:14});say('Элитный враг! Он несёт сундук')}
+      if(LV.elites[S.elite]<=t){const k=LV.elk[S.elite++%LV.elk.length];spawn(k,...edge(24,28),{elite:true,hp:TYPES.tank.hp*CFG.hpScale(t)*CFG.eliteHp*thHp(),s:1.8,r:TYPES[k].r*1.7,spd:3.6,dmg:14});say(_t('Элитный враг! Он несёт сундук','Elite enemy! It carries a chest'))}
       const ev=LV.events[S.ei];if(ev){if(t>ev[0]-3&&!S.ew){S.ew=1;if(ev[1]==='drop'){say(EVENTS.drop.s);snd('drop',700,.5,'triangle',.07,350)}else{say('⚠️ '+EVENTS[ev[1]].s,1);snd('horde',110,.9,'sawtooth',.08,70)}}if(t>ev[0]){S.ei++;S.ew=0;event(ev[1])}}
       S.crate-=dt;if(S.crate<0){S.crate=10;if(crates.length<8){const[x,z]=edge(14,24);if(!solid(x,z,.5))crates.push({x,z,hp:1})}}}}
   regrid();
@@ -985,9 +992,9 @@ function update(dt){
   for(const b of bullets){b.t-=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;if(b.t>0&&H.y<1.1&&Math.hypot(H.x-b.x,H.z-b.z)<.65){b.t=0;hitHero(b.d,b.x-b.vx,b.z-b.vz,'bullet');if(S.mode!=='play')return}if(b.spit&&solid(b.x,b.z,1.2)){b.t=0;burst(b.x,1.2,b.z,4,[.6,1,.5])}if(arena&&Math.hypot(b.x-arena.x,b.z-arena.z)>arena.R+.8)b.t=0}
   const pr=CFG.pickup*(1+lv('magnet')+gv('mag'));for(const g of gems){const dx=H.x-g.x,dz=H.z-g.z,d=Math.hypot(dx,dz);if(g.m||d<pr){g.m=Math.min(38,(g.m||6)+dt*46);const s=Math.min(d,g.m*dt);g.x+=dx/(d||1)*s;g.z+=dz/(d||1)*s;if(d<.8){g.got=true;S.xp+=g.v*.85*(1+.08*lv('exp'))*(1+gv('xp'));snd('xp',520+Math.min(12,S.xp/CFG.xpNeed(S.level)*12)*40,.07,'sine',.035,900,.045)}}}
   for(const c of crates)if(c.hp<=0||Math.hypot(H.x-c.x,H.z-c.z)<1.4&&H.y<1.2){c.got=true;burst(c.x,.6,c.z,16,[.95,.65,.35]);boom('crate',.18,.16,1500);const r=Math.random();items.push({k:r<.42?'meat':r<.6?'mag':r<.76?'bomb':'coin',x:c.x,z:c.z,v:20,w:.3})}
-  for(const i of items){i.w=(i.w||0)-dt;if(i.fall>0)i.fall-=dt;if(i.w<=0&&Math.hypot(H.x-i.x,H.z-i.z)<(i.k==='chest'?2.1:1.9)){i.got=true;if(i.k==='meat'){const q=30+2*tal(3);heal(maxHp()*q/100);say(`+${q}% здоровья`);snd('coin',500,.2,'sine',.06,900)}
-      else if(i.k==='mag'){for(const g of gems)g.m=g.m||8;say('Магнит')}
-      else if(i.k==='bomb'){say('Бомба');S.shake=.8;for(let q=0;q<9;q++){const a=q/9*TAU;fireball(H.x+Math.sin(a)*8,H.z+Math.cos(a)*8,3)}zones.push({x:H.x,z:H.z,r:24,t:.5,T:.5,look:'wave'});near(H.x,H.z,24,e=>{if(e.boss||e.elite)hurt(e,40,'bomb');else kill(e)});boom('bomb',1.1,.45,1400)}
+  for(const i of items){i.w=(i.w||0)-dt;if(i.fall>0)i.fall-=dt;if(i.w<=0&&Math.hypot(H.x-i.x,H.z-i.z)<(i.k==='chest'?2.1:1.9)){i.got=true;if(i.k==='meat'){const q=30+2*tal(3);heal(maxHp()*q/100);say(`+${q}${_t('% здоровья','% health')}`);snd('coin',500,.2,'sine',.06,900)}
+      else if(i.k==='mag'){for(const g of gems)g.m=g.m||8;say(_t('Магнит','Magnet'))}
+      else if(i.k==='bomb'){say(_t('Бомба','Bomb'));S.shake=.8;for(let q=0;q<9;q++){const a=q/9*TAU;fireball(H.x+Math.sin(a)*8,H.z+Math.cos(a)*8,3)}zones.push({x:H.x,z:H.z,r:24,t:.5,T:.5,look:'wave'});near(H.x,H.z,24,e=>{if(e.boss||e.elite)hurt(e,40,'bomb');else kill(e)});boom('bomb',1.1,.45,1400)}
       else if(i.k==='coin'){S.gold+=Math.round(i.v*(1+.08*lv('gold')+gv('gold')));snd('coin',900,.12,'square',.03,1400)}
       else S.chest=(S.chest||0)+1}}
   for(const p of parts){p.t-=dt;p.vy-=18*dt;p.x+=p.vx*dt;p.y=Math.max(.08,p.y+p.vy*dt);p.z+=p.vz*dt}for(const n of nums)n.t-=dt;for(const b of bolts)if(b.userData.t>0&&(b.userData.t-=dt)<=0)b.visible=false;
@@ -1016,43 +1023,43 @@ function options(){return Object.keys(SK).filter(k=>lv(k)<5&&(lv(k)||count(!!SK[
 const stars=(l,n=0)=>`<div class="stars">${'<b>★</b>'.repeat(l)}${n?'<u>★</u>':''}${'★'.repeat(Math.max(0,5-l-n))}</div>`;
 const own=a=>Object.keys(S.lv).filter(k=>!!SK[k].act===a);
 const slots=()=>'<div class="slots">'+[true,false].map(a=>{const o=own(a);return'<div>'+[0,1,2,3,4,5].map(i=>o[i]?`<i class="${S.evo[o[i]]?'evo':''}">${SK[o[i]].i}</i>`:'<i></i>').join('')+'</div>'}).join('')+'</div>';
-const bag=()=>'<div class="bag">'+[[true,'Оружие'],[false,'Припасы']].map(([a,t])=>{const o=own(a);return`<section><h3>${t}</h3><div>`+[0,1,2,3,4,5].map(i=>{const k=o[i];return k?`<i>${SK[k].i}<em>${S.evo[k]?SK[k].en:SK[k].n}</em>${S.evo[k]?'<div class="stars"><u>Эволюция</u></div>':stars(lv(k))}</i>`:'<i></i>'}).join('')+'</div></section>'}).join('')+'</div>';
+const bag=()=>'<div class="bag">'+[[true,_t('Оружие','Weapons')],[false,_t('Припасы','Supplies')]].map(([a,t])=>{const o=own(a);return`<section><h3>${t}</h3><div>`+[0,1,2,3,4,5].map(i=>{const k=o[i];return k?`<i>${SK[k].i}<em>${S.evo[k]?SK[k].en:SK[k].n}</em>${S.evo[k]?_t('<div class="stars"><u>Эволюция</u></div>','<div class="stars"><u>Evolved</u></div>'):stars(lv(k))}</i>`:'<i></i>'}).join('')+'</div></section>'}).join('')+'</div>';
 function levelUp(again){snd('lvl',440,.35,'triangle',.09,1320);if(sp(5)&&!again)heal(maxHp()*.05);let pool=options(),out=[];while(out.length<3&&pool.length){const w=pool.map(k=>lv(k)?1.7:1);let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while((r-=w[i])>0&&i<pool.length-1)i++;out.push(pool.splice(i,1)[0])}
   S.mode='choice';S.offer=out;
-  if(!out.length){show(`<h2>Уровень ${S.level}</h2><p>Все навыки собраны. Награда: 25 монет и 20% здоровья.</p><button class="go">Дальше</button>`,[()=>{S.gold+=25;heal(maxHp()*.2);resume()}]);return}
-  const swap=sp(1)&&!S.re;show(`<h2>${S.t?'Уровень '+S.level:'Удачный старт'}: выберите навык (1, 2, 3)</h2>${slots()}<div class="cards">`+out.map((k,i)=>{const s=SK[k],l=lv(k);let hint='';
-    if(s.act)hint=`Для эволюции: ${SK[s.need].i} ${SK[s.need].n}`+(lv(s.need)?' ✓':'');else{const a=Object.keys(SK).find(q=>SK[q].need===k);if(a)hint=`Эволюция для: ${SK[a].i} ${SK[a].n}`+(lv(a)?' ✓':'')}
-    return`<button class="card ${s.act?'act':''} ${hint.includes('✓')?'pair':''}">${l?'':'<b class="new">Новинка</b>'}<em>${s.i}</em><strong>${i+1}. ${s.n}</strong>${stars(l,1)}<span>${s.act&&l?s.up:s.d}</span><small>${hint}</small></button>`}).join('')+`</div>`+(swap?'<br><button class="sub">🔄 Поменять карточки</button>':''),[...out.map(k=>()=>{gain(k);resume()}),...(swap?[()=>{S.re=1;levelUp(true)}]:[])])}
+  if(!out.length){show(`<h2>${_t('Уровень ','Level ')}${S.level}</h2><p>${_t('Все навыки собраны. Награда: 25 монет и 20% здоровья.','All skills collected. Reward: 25 coins and 20% health.')}</p><button class="go">${_t('Дальше','Continue')}</button>`,[()=>{S.gold+=25;heal(maxHp()*.2);resume()}]);return}
+  const swap=sp(1)&&!S.re;show(`<h2>${S.t?_t('Уровень ','Level ')+S.level:_t('Удачный старт','Lucky Start')}${_t(': выберите навык (1, 2, 3)',': choose a skill (1, 2, 3)')}</h2>${slots()}<div class="cards">`+out.map((k,i)=>{const s=SK[k],l=lv(k);let hint='';
+    if(s.act)hint=`${_t('Для эволюции: ','To evolve: ')}${SK[s.need].i} ${SK[s.need].n}`+(lv(s.need)?' ✓':'');else{const a=Object.keys(SK).find(q=>SK[q].need===k);if(a)hint=`${_t('Эволюция для: ','Evolves: ')}${SK[a].i} ${SK[a].n}`+(lv(a)?' ✓':'')}
+    return`<button class="card ${s.act?'act':''} ${hint.includes('✓')?'pair':''}">${l?'':_t('<b class="new">Новинка</b>','<b class="new">New</b>')}<em>${s.i}</em><strong>${i+1}. ${s.n}</strong>${stars(l,1)}<span>${s.act&&l?s.up:s.d}</span><small>${hint}</small></button>`}).join('')+`</div>`+(swap?_t('<br><button class="sub">🔄 Поменять карточки</button>','<br><button class="sub">🔄 Swap cards</button>'):''),[...out.map(k=>()=>{gain(k);resume()}),...(swap?[()=>{S.re=1;levelUp(true)}]:[])])}
 function openChest(){S.mode='choice';S.offer=null;const ev=canEvo();let got='';snd('chest',520,.5,'triangle',.1,1560);
-  if(ev.length){const k=ev[0];S.evo[k]=true;got=`<h2>Эволюция!</h2><div class="cards"><div class="card act"><em>${SK[k].i}</em><strong>${SK[k].en}</strong><span>${SK[k].ed}</span></div></div>`}
-  else{const n=Math.random()<.6?2:Math.random()<.8?3:5,a=[];for(let i=0;i<n;i++){const o=Object.keys(S.lv).filter(k=>lv(k)<5);if(!o.length)break;const k=pick(o);gain(k);a.push(`<div class="card ${SK[k].act?'act':''}"><em>${SK[k].i}</em><strong>${SK[k].n}</strong><span>Уровень ${lv(k)}</span></div>`)}if(!a.length)S.gold+=100;got=`<h2>Сундук</h2>`+(a.length?`<div class="cards">${a.join('')}</div>`:'<p>+100 монет</p>')}
-  icons();show(got+'<br><button class="go">Забрать</button>',[resume])}
+  if(ev.length){const k=ev[0];S.evo[k]=true;got=`<h2>${_t('Эволюция!','Evolution!')}</h2><div class="cards"><div class="card act"><em>${SK[k].i}</em><strong>${SK[k].en}</strong><span>${SK[k].ed}</span></div></div>`}
+  else{const n=Math.random()<.6?2:Math.random()<.8?3:5,a=[];for(let i=0;i<n;i++){const o=Object.keys(S.lv).filter(k=>lv(k)<5);if(!o.length)break;const k=pick(o);gain(k);a.push(`<div class="card ${SK[k].act?'act':''}"><em>${SK[k].i}</em><strong>${SK[k].n}</strong><span>${_t('Уровень ','Level ')}${lv(k)}</span></div>`)}if(!a.length)S.gold+=100;got=`<h2>${_t('Сундук','Chest')}</h2>`+(a.length?`<div class="cards">${a.join('')}</div>`:_t('<p>+100 монет</p>','<p>+100 coins</p>'))}
+  icons();show(got+_t('<br><button class="go">Забрать</button>','<br><button class="go">Collect</button>'),[resume])}
 const mmss=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 const begin=()=>{reset();if(sp(0))levelUp(true);else resume()};
 
 // лобби: герой слева, раздел справа, вкладки снизу
-let tab=0;const TABS=[['🗺️','Уровни'],['🔫','Оружие'],['🧥','Броня'],['🍀','Амулет'],['💪','Герой'],['🔑','Особые']];
+let tab=0;const TABS=[['🗺️',_t('Уровни','Levels')],['🔫',_t('Оружие','Weapons')],['🧥',_t('Броня','Armor')],['🍀',_t('Амулет','Charm')],['💪',_t('Герой','Hero')],['🔑',_t('Особые','Special')]];
 function clearField(){shots=[];foes=[];gems=[];traces=[];bullets=[];parts=[];patches=[];bottles=[];crates=[];items=[];zones=[];nums=[];puffs=[];corpses=[];splats=[];if(boss)bmesh(boss).visible=false;boss=null;arena=null;wall.visible=line.visible=false;for(const b of bolts)b.visible=false}
 function camp(){if(S.mode!=='menu'&&S.mode!=='camp'){clearField();S={mode:'menu'};razed.clear();chunkKey=''}Object.assign(H,{x:20,z:20,y:0,yaw:0,pitch:0});buildCity();$('#hud').style.display='none';
   const b=[],btn=(t,c,f,off)=>{b.push(f);return`<button class="${c}" ${off?'disabled':''}>${t}</button>`},pay=(c,f)=>()=>{if(P.coins<c)return;P.coins-=c;f();store();snd('lvl',440,.3,'triangle',.09,1320);camp()},t=P[TH()];
-  const row=(on,i,n,d,x)=>`<div class="it${on?' on':''}"><em>${i}</em><div><b>${n}</b><span>${d}</span></div><p>${x}</p></div>`;let body='';
-  if(tab===0){body=LEVELS.map((L,i)=>{const on=i===lvl,best=P[['best','best2','best3'][i]];return row(on,['🏙️','🔮','🎡'][i],`${i+1}. ${L.name}`,`${L.bosses.map(q=>q.name).join(', ')}`+(best>1?`. Пройден на угрозе ${best-1}`:''),on?'<u>Выбран</u>':btn('Выбрать','sub',()=>{P.lvl=i;store();setLevel(i);camp()}))}).join('')+
-    `<div class="threat">${P[BE()]>1?btn('−','sub',()=>{P[TH()]=Math.max(1,t-1);store();camp()},t<=1):''}<span><b>Угроза ${t}</b><br>${t>1?`враги: здоровье +${Math.round((1.12**(t-1)-1)*100)}%, урон +${Math.round((1.1**(t-1)-1)*100)}%<br>монеты +${15*(t-1)}%`:P[BE()]>1?'обычные враги':'победите, чтобы открыть угрозу 2'}</span>${P[BE()]>1?btn('+','sub',()=>{P[TH()]=Math.min(P[BE()],t+1);store();camp()},t>=P[BE()]):''}</div>`}
-  else if(tab<4){const k=['wp','ar','am'][tab-1],g=GEAR[k];body=g.map((o,i)=>{const l=il(o),on=P[k]===i,c=upCost(o);return row(on,o.i,o.n+(l?` <i>ур. ${l}</i>`:''),o.d,!l?btn(`${o.c} 🪙`,'sub',pay(o.c,()=>{P.it[o.id]=1;P[k]=i}),P.coins<o.c):on?(l>=IMAX?'<u>Максимум</u>':btn(`Улучшить<br>${c} 🪙`,'sub',pay(c,()=>P.it[o.id]=l+1),P.coins<c)):btn('Надеть','sub',()=>{P[k]=i;store();camp()}))}).join('')+`<small>Улучшение: ${tab===1?'урон +5%':'действие вещи сильнее на 10%'} за уровень, до ${IMAX} уровня.</small>`}
-  else if(tab===4){const full=P.talents>=TMAX,i=P.talents%4,c=price(),q=TAL[i];body=`<div class="st"><div>Здоровье<b>${Math.round(baseHp())}</b></div><div>Атака<b>${baseAtk().toFixed(1)}</b></div><div>Скорость<b>${(CFG.heroSpeed*moveK()).toFixed(1)}</b></div><div>Защита<b>${Math.round((1-(1-.01*tal(2))*(1-gv('dr')))*100)}%</b></div></div>`+TAL.map((q,j)=>row(!full&&j===i,q[0],q[1],`${q[2]}${tal(j)?` ${q[4]}${tal(j)*q[3]}%`:""}`,!full&&j===i?btn(`${q[4]}${q[3]}%<br>${c} 🪙`,'sub',pay(c,()=>P.talents++),P.coins<c):'')).join('')+`<small>${full?'Все улучшения изучены.':`Улучшения идут по очереди. Изучено ${P.talents} из ${TMAX}.`}</small>`+(P.runs?btn('Сбросить прогресс','link',()=>show('<h2>Стереть монеты, вещи, таланты и уровни угрозы?</h2><p>Вернуть их будет нельзя.</p><button class="go">Оставить</button><br><button class="link">Стереть всё</button>',[camp,()=>{P=newP();store();setLevel(0);camp()}])):'')}
-  else body=SP.map((q,i)=>row(sp(i),q[0],q[1],q[2],sp(i)?'<u>Изучен</u>':btn(`${q[3]} 🔑`,'sub',()=>{if(P.keys<q[3])return;P.keys-=q[3];P.sp|=1<<i;store();snd('lvl',440,.35,'triangle',.09,1320);camp()},P.keys<q[3]))).join('')+'<small>Ключ дают за первую победу над каждым боссом на каждой угрозе.</small>';
+  const row=(on,i,n,d,x)=>`<div class="it${on?' on':''}"><em>${i}</em><div><b>${n}</b><span>${d}</span></div><p>${x}</p></div>`;let body='';const lng=btn('🌐 '+(LANG==='en'?'Русский':'English'),'lng',()=>{try{localStorage.setItem('kvartal.lang',LANG==='en'?'ru':'en')}catch{}location.reload()});
+  if(tab===0){body=LEVELS.map((L,i)=>{const on=i===lvl,best=P[['best','best2','best3'][i]];return row(on,['🏙️','🔮','🎡'][i],`${i+1}. ${L.name}`,`${L.bosses.map(q=>q.name).join(', ')}`+(best>1?`${_t('. Пройден на угрозе ','. Beaten at threat ')}${best-1}`:''),on?_t('<u>Выбран</u>','<u>Selected</u>'):btn(_t('Выбрать','Select'),'sub',()=>{P.lvl=i;store();setLevel(i);camp()}))}).join('')+
+    `<div class="threat">${P[BE()]>1?btn('−','sub',()=>{P[TH()]=Math.max(1,t-1);store();camp()},t<=1):''}<span><b>${_t('Угроза ','Threat ')}${t}</b><br>${t>1?`${_t('враги: здоровье +','enemies: health +')}${Math.round((1.12**(t-1)-1)*100)}${_t('%, урон +','%, damage +')}${Math.round((1.1**(t-1)-1)*100)}${_t('%<br>монеты +','%<br>coins +')}${15*(t-1)}%`:P[BE()]>1?_t('обычные враги','normal enemies'):_t('победите, чтобы открыть угрозу 2','win to unlock threat 2')}</span>${P[BE()]>1?btn('+','sub',()=>{P[TH()]=Math.min(P[BE()],t+1);store();camp()},t>=P[BE()]):''}</div>`}
+  else if(tab<4){const k=['wp','ar','am'][tab-1],g=GEAR[k];body=g.map((o,i)=>{const l=il(o),on=P[k]===i,c=upCost(o);return row(on,o.i,o.n+(l?` ${_t('<i>ур. ','<i>lv. ')}${l}</i>`:''),o.d,!l?btn(`${o.c} 🪙`,'sub',pay(o.c,()=>{P.it[o.id]=1;P[k]=i}),P.coins<o.c):on?(l>=IMAX?_t('<u>Максимум</u>','<u>Max</u>'):btn(`${_t('Улучшить<br>','Upgrade<br>')}${c} 🪙`,'sub',pay(c,()=>P.it[o.id]=l+1),P.coins<c)):btn(_t('Надеть','Equip'),'sub',()=>{P[k]=i;store();camp()}))}).join('')+`<small>${_t('Улучшение: ','Upgrade: ')}${tab===1?_t('урон +5%','damage +5%'):_t('действие вещи сильнее на 10%','item effect 10% stronger')}${_t(' за уровень, до ',' per level, up to level ')}${IMAX}${_t(' уровня.</small>','.</small>')}`}
+  else if(tab===4){const full=P.talents>=TMAX,i=P.talents%4,c=price(),q=TAL[i];body=`<div class="st">${_t('<div>Здоровье','<div>Health')}<b>${Math.round(baseHp())}</b></div>${_t('<div>Атака','<div>Attack')}<b>${baseAtk().toFixed(1)}</b></div>${_t('<div>Скорость','<div>Speed')}<b>${(CFG.heroSpeed*moveK()).toFixed(1)}</b></div>${_t('<div>Защита','<div>Defense')}<b>${Math.round((1-(1-.01*tal(2))*(1-gv('dr')))*100)}%</b></div></div>`+TAL.map((q,j)=>row(!full&&j===i,q[0],q[1],`${q[2]}${tal(j)?` ${q[4]}${tal(j)*q[3]}%`:""}`,!full&&j===i?btn(`${q[4]}${q[3]}%<br>${c} 🪙`,'sub',pay(c,()=>P.talents++),P.coins<c):'')).join('')+`<small>${full?_t('Все улучшения изучены.','All upgrades learned.'):`${_t('Улучшения идут по очереди. Изучено ','Upgrades go in order. Learned ')}${P.talents}${_t(' из ',' / ')}${TMAX}.`}</small>`+(P.runs?btn(_t('Сбросить прогресс','Reset progress'),'link',()=>show(_t('<h2>Стереть монеты, вещи, таланты и уровни угрозы?</h2><p>Вернуть их будет нельзя.</p><button class="go">Оставить</button><br><button class="link">Стереть всё</button>','<h2>Erase coins, items, talents and threat levels?</h2><p>This cannot be undone.</p><button class="go">Keep them</button><br><button class="link">Erase everything</button>'),[camp,()=>{P=newP();store();setLevel(0);camp()}])):'')}
+  else body=SP.map((q,i)=>row(sp(i),q[0],q[1],q[2],sp(i)?_t('<u>Изучен</u>','<u>Learned</u>'):btn(`${q[3]} 🔑`,'sub',()=>{if(P.keys<q[3])return;P.keys-=q[3];P.sp|=1<<i;store();snd('lvl',440,.35,'triangle',.09,1320);camp()},P.keys<q[3]))).join('')+_t('<small>Ключ дают за первую победу над каждым боссом на каждой угрозе.</small>','<small>You get a key for your first win over each boss at each threat level.</small>');
   const sc=box.querySelector('.pan')?.scrollTop||0,same=modal.dataset.tab==tab;
-  const tabs=TABS.map((q,i)=>btn(`<em>${q[0]}</em>${q[1]}`,'tb'+(i===tab?' on':''),()=>{tab=i;camp()})).join(''),go=btn('В бой','go',()=>{try{AC=AC||new AudioContext()}catch{}begin()});
-  show(`<div class="lob"><header><h1>${LV.name}</h1><span>🪙 ${P.coins}</span><span>🔑 ${P.keys}</span></header><div class="pan">${body}</div><footer><nav>${tabs}</nav>${go}</footer><p class="keys">WASD – бег · Мышь – обзор · Левая кнопка – огонь · Пробел – прыжок · Esc – пауза</p></div>`,b);modal.className='lobby';modal.dataset.tab=tab;if(same)box.querySelector('.pan').scrollTop=sc;shownAt=0}
+  const tabs=TABS.map((q,i)=>btn(`<em>${q[0]}</em>${q[1]}`,'tb'+(i===tab?' on':''),()=>{tab=i;camp()})).join(''),go=btn(_t('В бой','Fight'),'go',()=>{try{AC=AC||new AudioContext()}catch{}begin()});
+  show(`<div class="lob"><header><h1>${LV.name}</h1>${lng}<span>🪙 ${P.coins}</span><span>🔑 ${P.keys}</span></header><div class="pan">${body}</div><footer><nav>${tabs}</nav>${go}</footer><p class="keys">${_t('WASD – бег · Мышь – обзор · Левая кнопка – огонь · Пробел – прыжок · Esc – пауза','WASD – move · Mouse – look · Left button – fire · Space – jump · Esc – pause')}</p></div>`,b);modal.className='lobby';modal.dataset.tab=tab;if(same)box.querySelector('.pan').scrollTop=sc;shownAt=0}
 function finish(win,quit){S.mode='end';S.won=!!win;hud();const got=Math.round(S.gold*thGold(S.threat));P.coins+=got;P.runs++;let open=0;if(win&&S.threat===P[BE()]&&P[BE()]<THMAX){open=++P[BE()];P[TH()]=open}store();if(win)snd('end',500,.9,'triangle',.12,1500);else snd('end',220,.9,'triangle',.12,60);
-  show(`<h1>${win?LV.win:quit?'Забег окончен':'Вы погибли'}</h1><p>Время ${mmss(S.t)} · Убито ${S.kills} · Уровень ${S.level} · В голову ${S.heads}</p><div class="coins">+${got} 🪙${S.keys?` &nbsp; +${S.keys} 🔑`:''}</div>${open?`<p>Открыта угроза ${open}</p>`:''}${P.talents<TMAX&&P.coins>=price()?'<p>Хватает на новый талант</p>':''}<button class="go">В лобби</button>`,[camp])}
-function pause(){if(S.mode!=='play'&&S.mode!=='lock')return;S.mode='pause';show(`<h2>Пауза</h2>${bag()}<button class="go">Продолжить</button><button class="link">Закончить забег и забрать монеты</button>`,[resume,()=>finish(false,true)])}
+  show(`<h1>${win?LV.win:quit?_t('Забег окончен','Run over'):_t('Вы погибли','You died')}</h1><p>${_t('Время ','Time ')}${mmss(S.t)} · ${_t('Убито ','Kills ')}${S.kills} · ${_t('Уровень ','Level ')}${S.level} · ${_t('В голову ','Headshots ')}${S.heads}</p><div class="coins">+${got} 🪙${S.keys?` &nbsp; +${S.keys} 🔑`:''}</div>${open?`<p>${_t('Открыта угроза ','Unlocked threat ')}${open}</p>`:''}${P.talents<TMAX&&P.coins>=price()?_t('<p>Хватает на новый талант</p>','<p>You can afford a new upgrade</p>'):''}<button class="go">${_t('В лобби','To lobby')}</button>`,[camp])}
+function pause(){if(S.mode!=='play'&&S.mode!=='lock')return;S.mode='pause';show(`<h2>${_t('Пауза','Paused')}</h2>${bag()}<button class="go">${_t('Продолжить','Resume')}</button><button class="link">${_t('Закончить забег и забрать монеты','End run and keep the coins')}</button>`,[resume,()=>finish(false,true)])}
 let msgT;function say(t,w){$('#msg').textContent=t;$('#msg').className=w?'warn':'';$('#msg').style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>$('#msg').style.opacity=0,1600)}
 function icons(){const r=a=>'<div class="row">'+Object.keys(S.lv).filter(k=>!!SK[k].act===a).map(k=>`<div class="sk ${S.evo[k]?'evo':''}">${SK[k].i}<u><s style="width:${lv(k)*20}%"></s></u></div>`).join('')+'</div>';$('#left').innerHTML=r(true)+r(false)}
-function hud(){$('#xpf').style.width=Math.min(100,S.xp/CFG.xpNeed(S.level)*100)+'%';const nb=boss?0:LV.bosses[S.bi]?.t||0;$('#time').innerHTML=mmss(S.t)+(nb?`<small>Босс через ${mmss(Math.max(0,nb-S.t))}</small>`:'');
-  const nd=CFG.xpNeed(S.level);$('#xpl').textContent='Уровень '+S.level;$('#xpr').textContent='Уровень '+(S.level+1);$('#xpt').textContent=`Опыт ${Math.min(nd,Math.floor(S.xp))} из ${nd}`;
-  const own=Object.keys(S.lv).filter(k=>SK[k].act).length;$('#right').innerHTML=`Виды врагов ${S.seen.size} из ${WAVES.length}<br>Оружие ${own} из ${Object.keys(SK).filter(k=>SK[k].act).length}<br>Убито ${S.kills}<br>Монеты ${S.gold}<br>Угроза ${S.threat}`;if(boss)$('#boss b').style.width=Math.max(0,boss.hp/boss.max*100)+'%';
-  const h=Math.max(0,H.hp/maxHp());$('#hp span').textContent=`${Math.ceil(H.hp)} из ${Math.ceil(maxHp()-1e-6)}`;$('#hp b').style.width=h*100+'%';$('#hp b').style.background=h>.35?'':'#d9452e'}
+function hud(){$('#xpf').style.width=Math.min(100,S.xp/CFG.xpNeed(S.level)*100)+'%';const nb=boss?0:LV.bosses[S.bi]?.t||0;$('#time').innerHTML=mmss(S.t)+(nb?`<small>${_t('Босс через ','Boss in ')}${mmss(Math.max(0,nb-S.t))}</small>`:'');
+  const nd=CFG.xpNeed(S.level);$('#xpl').textContent=_t('Уровень ','Level ')+S.level;$('#xpr').textContent=_t('Уровень ','Level ')+(S.level+1);$('#xpt').textContent=`${_t('Опыт ','XP ')}${Math.min(nd,Math.floor(S.xp))}${_t(' из ',' / ')}${nd}`;
+  const own=Object.keys(S.lv).filter(k=>SK[k].act).length;$('#right').innerHTML=`${_t('Виды врагов ','Enemy types ')}${S.seen.size}${_t(' из ',' / ')}${WAVES.length}${_t('<br>Оружие ','<br>Weapons ')}${own}${_t(' из ',' / ')}${Object.keys(SK).filter(k=>SK[k].act).length}<br>${_t('Убито ','Kills ')}${S.kills}${_t('<br>Монеты ','<br>Coins ')}${S.gold}<br>${_t('Угроза ','Threat ')}${S.threat}`;if(boss)$('#boss b').style.width=Math.max(0,boss.hp/boss.max*100)+'%';
+  const h=Math.max(0,H.hp/maxHp());$('#hp span').textContent=`${Math.ceil(H.hp)}${_t(' из ',' / ')}${Math.ceil(maxHp()-1e-6)}`;$('#hp b').style.width=h*100+'%';$('#hp b').style.background=h>.35?'':'#d9452e'}
 
 /* ================= УПРАВЛЕНИЕ ================= */
 function readKeys(){input.x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);input.z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)}
