@@ -103,6 +103,9 @@ button.card:hover,.card:focus-visible{background:#fff8e6;outline:4px solid #ffd1
 #rev i{display:block;height:14px;margin-top:8px;background:#173130;border-radius:6px;overflow:hidden}#rev b{display:block;height:100%;width:0;background:#ffd166}
 #inv{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:16px;background:#f3ead6;color:#24302f;border-radius:14px;padding:12px 18px;font-size:19px;box-shadow:0 8px 30px #0009;max-width:94vw}
 #inv .go{margin:0;padding:12px 22px;font-size:19px}#inv .link{margin:0;color:#4b5a58}
+.gs{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#173130e6;border-radius:12px;padding:12px 14px;text-align:left}.gs>div{flex:1 1 190px}.gs b{display:block;font-size:19px}.gs span{font-size:15px;line-height:1.35;color:#cbd5d0}
+.gs p{margin:0;display:flex;gap:4px;background:#0c2021;border-radius:10px;padding:4px}.gs button{background:none;border:0;border-radius:7px;color:#f6efe0;font:inherit;font-size:16px;font-weight:700;padding:9px 12px;cursor:pointer}.gs button:hover{background:#2c4a49}.gs button.on{background:#f3ead6;color:#24302f}.gs button:focus-visible{outline:3px solid #ffd166}
+.gp{display:grid;gap:8px;max-width:640px;margin:0 auto}.gi b{color:#ffd166}
 .gq{background:none;border:0;color:#f6efe0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0;white-space:nowrap}.gq:hover,.gq:focus-visible{color:#ffd166}
 .it big{font-size:30px;letter-spacing:2px;font-variant-numeric:tabular-nums;user-select:text}#fid{width:100%;min-width:0;background:#f3ead6;color:#24302f;border:0;border-radius:8px;font:inherit;font-size:22px;font-weight:700;letter-spacing:1px;padding:9px 12px}#fid:focus-visible{outline:3px solid #ffd166}
 #cht{margin-top:16px;color:#ffd166;font-weight:700}
@@ -308,9 +311,9 @@ const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type
 const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.38,.45,1);composer.addPass(new RenderPass(scene,cam)); composer.addPass(bloom); const outP=new OutputPass();{const m=outP.material,k=m.fragmentShader.lastIndexOf('}');m.fragmentShader=m.fragmentShader.slice(0,k)+`vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.16);c=mix(c,c*c*(3.-2.*c),.32);c+=mix(vec3(-.008,.004,.022),vec3(.016,.006,-.012),l);vec2 q=vUv-.5;c*=1.-dot(q,q)*.42;gl_FragColor=vec4(c,1.);}`}
 composer.addPass(outP);
 const fx=$('#fx'), g2=fx.getContext('2d');
-// графика: 0 красивая, 1 лёгкая (без теней, свечения и сглаживания), 2 самая лёгкая (ещё без контуров, травы и света фонарей)
-let gfx=0;
-function resize(){const w=innerWidth||1280,h=innerHeight||720,d=Math.min(devicePixelRatio||1,[1.5,1,.7][gfx]);
+// графика: s тени, f эффекты, r чёткость (0–2); gfx – готовый набор: 0 высокая, 1 средняя, 2 низкая, 3 своя
+let gfx=0;const G={s:2,f:2,r:2},GP=[[2,2,2],[0,1,1],[0,0,0]];
+function resize(){const w=innerWidth||1280,h=innerHeight||720,d=Math.min(devicePixelRatio||1,1.5)*[.65,.8,1][G.r];
   renderer.setPixelRatio(d);renderer.setSize(w,h);composer.setPixelRatio(d);composer.setSize(w,h);fx.width=w;fx.height=h;cam.aspect=w/h;cam.updateProjectionMatrix();}
 addEventListener('resize',resize); resize();
 
@@ -433,16 +436,16 @@ function put(m,x,y,z,rx,ry,rz,sx,sy=sx,sz=sx,r=1,g=1,b=1){if(m.count>=m.instance
   M4.compose(V.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz,'YXZ')),SC.set(sx,sy,sz));m.setMatrixAt(i,M4);m.setColorAt(i,COL.setRGB(r,g,b));}
 let warm=4; // первые кадры рисуются все списки, чтобы видеокарта подготовилась заранее
 const sendI=m=>{for(const a of[m.instanceMatrix,m.instanceColor]){a.clearUpdateRanges();a.addUpdateRange(0,m.count*a.itemSize);a.needsUpdate=true}};
-const flush=m=>{const o=m.userData.o,v=m.count>0||warm>0;m.visible=v;if(o){o.count=m.count;o.visible=v&&gfx<2}if(m.count)sendI(m)};
+const flush=m=>{const o=m.userData.o,v=m.count>0||warm>0;m.visible=v;if(o){o.count=m.count;o.visible=v&&G.f>0}if(m.count)sendI(m)};
 /* ---------- рисуем только то, что попадает в кадр (или бросает в него тень) ---------- */
 const wide=new THREE.PerspectiveCamera(),FR=new THREE.Frustum(),PL=new Float32Array(24),VK={x:1e9,z:0,a:0,b:0,c:0,y:0,g:-1,w:0};
 function viewUp(){cam.updateMatrixWorld();wide.fov=cam.fov+8;wide.aspect=cam.aspect;wide.near=cam.near;wide.far=cam.far;wide.updateProjectionMatrix();FR.setFromProjectionMatrix(M4.multiplyMatrices(wide.projectionMatrix,cam.matrixWorldInverse));FR.planes.forEach((p,i)=>PL.set([p.normal.x,p.normal.y,p.normal.z,p.constant],i*4))}
 function inView(x,y,z,r,cast){const k=cast&&sun.castShadow?Math.max(0,y+r)/SUN.y:0;for(let i=0;i<24;i+=4){const a=PL[i],b=PL[i+1],c=PL[i+2];let d=a*x+b*y+c*z+PL[i+3];if(k){const q=-(a*SUN.x+b*SUN.y+c*SUN.z)*k;if(q>0)d+=q}if(d<-r)return false}return true}
 function keep(m){const n=m.count,g=m.geometry,u=m.userData;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere,F=u.F=new Float32Array(n*4),A=u.M=m.instanceMatrix.array.slice(0,n*16);u.C=m.instanceColor.array.slice(0,n*3);u.n=n;VK.x=1e9;
   for(let i=0;i<n;i++){const o=i*16,L=k=>A[o+k]**2+A[o+k+1]**2+A[o+k+2]**2;V.copy(c.center).applyMatrix4(M4.fromArray(A,o));F[i*4]=V.x;F[i*4+1]=V.y;F[i*4+2]=V.z;F[i*4+3]=c.radius*Math.sqrt(Math.max(L(0),L(4),L(8)))+1.4}}
-function cullCity(){const p=cam.position,q=cam.rotation,k=VK;if(!warm&&Math.abs(p.x-k.x)+Math.abs(p.z-k.z)<.7&&Math.abs(p.y-k.y)<.5&&Math.abs(q.x-k.a)<.03&&Math.abs(q.y-k.b)<.03&&Math.abs(q.z-k.c)<.03&&k.g===gfx&&k.w===cam.aspect)return;
-  k.x=p.x;k.z=p.z;k.y=p.y;k.a=q.x;k.b=q.y;k.c=q.z;k.g=gfx;k.w=cam.aspect;const tiny=[0,.008,.014][gfx]**2;
-  for(const id in PROPS){const m=PROPS[id],u=m.userData,n=u.n|0,F=u.F,A=m.instanceMatrix.array,B=m.instanceColor.array;let c=0,run=-1;if(id==='tuft'&&gfx>1){m.count=0;m.visible=false;continue}
+function cullCity(){const p=cam.position,q=cam.rotation,k=VK;if(!warm&&Math.abs(p.x-k.x)+Math.abs(p.z-k.z)<.7&&Math.abs(p.y-k.y)<.5&&Math.abs(q.x-k.a)<.03&&Math.abs(q.y-k.b)<.03&&Math.abs(q.z-k.c)<.03&&k.g===G.f&&k.w===cam.aspect)return;
+  k.x=p.x;k.z=p.z;k.y=p.y;k.a=q.x;k.b=q.y;k.c=q.z;k.g=G.f;k.w=cam.aspect;const tiny=[.014,.008,0][G.f]**2;
+  for(const id in PROPS){const m=PROPS[id],u=m.userData,n=u.n|0,F=u.F,A=m.instanceMatrix.array,B=m.instanceColor.array;let c=0,run=-1;if(id==='tuft'&&!G.f){m.count=0;m.visible=false;continue}
     for(let i=0;i<=n;i++){let v=false;if(i<n){const o=i*4,x=F[o],z=F[o+2],r=F[o+3];v=inView(x,F[o+1],z,r,m.castShadow);if(v&&tiny){const w=r-1.4;v=w*w>=((x-p.x)**2+(z-p.z)**2)*tiny}}
       if(v){if(run<0)run=i}else if(run>=0){A.set(u.M.subarray(run*16,i*16),c*16);B.set(u.C.subarray(run*3,i*3),c*3);c+=i-run;run=-1}}
     m.count=c;if(id!=='beam'&&id!=='pool')m.visible=c>0||warm>0;if(c)sendI(m)}}
@@ -1052,7 +1055,7 @@ function update(dt){
 const modal=$('#modal'),box=$('#box'),canvas=$('#c');let choices=[],shownAt=0;
 const hide=()=>{modal.style.display='none';modal.className='';choices=[]};
 const press=i=>{if(choices[i]&&performance.now()-shownAt>300)choices[i]()};   // защита от случайного клика в бою
-function show(html,btns){modal.className='';box.innerHTML=html;modal.style.display='flex';choices=btns;shownAt=performance.now();input.fire=false;if(document.pointerLockElement)document.exitPointerLock();box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>press(i))}
+function show(html,btns){modal.className='';delete modal.dataset.back;box.innerHTML=html;modal.style.display='flex';choices=btns;shownAt=performance.now();input.fire=false;if(document.pointerLockElement)document.exitPointerLock();box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>press(i))}
 // захват мыши: игра ждёт, пока браузер отдаст курсор
 let noLock=false;
 function resume(){hide();H.inv=Math.max(H.inv,.7);if(noLock||window.DEV?.bot||!canvas.requestPointerLock){S.mode='play';return}S.mode='lock';let n=0;
@@ -1090,13 +1093,15 @@ function camp(){if(S.mode!=='menu'&&S.mode!=='camp'){clearField();S={mode:'menu'
   else if(tab<4){const k=['wp','ar','am'][tab-1],g=GEAR[k];body=g.map((o,i)=>{const l=il(o),on=P[k]===i,c=upCost(o);return row(on,o.i,o.n+(l?` ${_t('<i>ур. ','<i>lv. ')}${l}</i>`:''),o.d,!l?btn(`${o.c} 🪙`,'sub',pay(o.c,()=>{P.it[o.id]=1;P[k]=i}),P.coins<o.c):on?(l>=IMAX?_t('<u>Максимум</u>','<u>Max</u>'):btn(`${_t('Улучшить<br>','Upgrade<br>')}${c} 🪙`,'sub',pay(c,()=>P.it[o.id]=l+1),P.coins<c)):btn(_t('Надеть','Equip'),'sub',()=>{P[k]=i;store();camp()}))}).join('')+`<small>${_t('Улучшение: ','Upgrade: ')}${tab===1?_t('урон +5%','damage +5%'):_t('действие вещи сильнее на 10%','item effect 10% stronger')}${_t(' за уровень, до ',' per level, up to level ')}${IMAX}${_t(' уровня.</small>','.</small>')}`}
   else if(tab===4){const full=P.talents>=TMAX,i=P.talents%4,c=price(),q=TAL[i];body=`<div class="st">${_t('<div>Здоровье','<div>Health')}<b>${Math.round(baseHp())}</b></div>${_t('<div>Атака','<div>Attack')}<b>${baseAtk().toFixed(1)}</b></div>${_t('<div>Скорость','<div>Speed')}<b>${(CFG.heroSpeed*moveK()).toFixed(1)}</b></div>${_t('<div>Защита','<div>Defense')}<b>${Math.round((1-(1-.01*tal(2))*(1-gv('dr')))*100)}%</b></div></div>`+TAL.map((q,j)=>row(!full&&j===i,q[0],q[1],`${q[2]}${tal(j)?` ${q[4]}${tal(j)*q[3]}%`:""}`,!full&&j===i?btn(`${q[4]}${q[3]}%<br>${c} 🪙`,'sub',pay(c,()=>P.talents++),P.coins<c):'')).join('')+`<small>${full?_t('Все улучшения изучены.','All upgrades learned.'):`${_t('Улучшения идут по очереди. Изучено ','Upgrades go in order. Learned ')}${P.talents}${_t(' из ',' / ')}${TMAX}.`}</small>`+(P.runs?btn(_t('Сбросить прогресс','Reset progress'),'link',()=>show(_t('<h2>Стереть монеты, вещи, таланты и уровни угрозы?</h2><p>Вернуть их будет нельзя.</p><button class="go">Оставить</button><br><button class="link">Стереть всё</button>','<h2>Erase coins, items, talents and threat levels?</h2><p>This cannot be undone.</p><button class="go">Keep them</button><br><button class="link">Erase everything</button>'),[camp,()=>{P=newP();store();setLevel(0);camp()}])):'')}
   else if(tab===6)body=coTab(btn,row);
+  else if(tab===7)body=gfxRows(btn,camp);
   else body=SP.map((q,i)=>row(sp(i),q[0],q[1],q[2],sp(i)?_t('<u>Изучен</u>','<u>Learned</u>'):btn(`${q[3]} 🔑`,'sub',()=>{if(P.keys<q[3])return;P.keys-=q[3];P.sp|=1<<i;store();snd('lvl',440,.35,'triangle',.09,1320);camp()},P.keys<q[3]))).join('')+_t('<small>Ключ дают за первую победу над каждым боссом на каждой угрозе.</small>','<small>You get a key for your first win over each boss at each threat level.</small>');
-  const sc=box.querySelector('.pan')?.scrollTop||0,same=modal.dataset.tab==tab;
-  const tabs=TABS.map((q,i)=>btn(`<em>${q[0]}</em>${q[1]}`,'tb'+(i===tab?' on':''),()=>{tab=i;camp()})).join(''),go=btn(NET.role===2?_t('Ждём хозяина','Waiting for host'):_t('В бой','Fight'),'go',()=>{try{AC=AC||new AudioContext()}catch{}if(NET.role===1&&NET.ps.length)coGo();else begin()},NET.role===2),gq=btn(gfxName(),'gq',nextGfx);const F0=document.activeElement?.id==='fid';
-  show(`<div class="lob"><header><h1>${LV.name}</h1>${lng}<span>🪙 ${P.coins}</span><span>🔑 ${P.keys}</span></header><div class="pan">${body}</div><footer><nav>${tabs}</nav>${go}</footer><div class="keys"><span>${SOFT?_t('⚠️ Видеокарта не используется: включите в настройках браузера «аппаратное ускорение»','⚠️ The graphics card is not used: turn on hardware acceleration in the browser settings'):_t('WASD – бег · Мышь – обзор · Левая кнопка – огонь · Пробел – прыжок · Esc – пауза','WASD – move · Mouse – look · Left button – fire · Space – jump · Esc – pause')}</span>${gq}</div></div>`,b);modal.className='lobby';modal.dataset.tab=tab;if(same)box.querySelector('.pan').scrollTop=sc;shownAt=0;const fi=$('#fid');if(fi){fi.oninput=()=>NET.q=fi.value;fi.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();search(fi.value)}};if(F0){fi.focus();fi.setSelectionRange(9,9)}}lobby()}
+  const sc=box.querySelector('.pan')?.scrollTop||0,same=modal.dataset.tab==tab,of=$('#fps')?.textContent;
+  const tabs=TABS.map((q,i)=>btn(`<em>${q[0]}</em>${q[1]}`,'tb'+(i===tab?' on':''),()=>{tab=i;camp()})).join(''),go=btn(NET.role===2?_t('Ждём хозяина','Waiting for host'):_t('В бой','Fight'),'go',()=>{try{AC=AC||new AudioContext()}catch{}if(NET.role===1&&NET.ps.length)coGo();else begin()},NET.role===2),gq=btn(gfxName(),'gq',()=>{tab=tab===7?0:7;camp()});const F0=document.activeElement?.id==='fid';
+  show(`<div class="lob"><header><h1>${LV.name}</h1>${lng}<span>🪙 ${P.coins}</span><span>🔑 ${P.keys}</span></header><div class="pan">${body}</div><footer><nav>${tabs}</nav>${go}</footer><div class="keys"><span>${SOFT?_t('⚠️ Видеокарта не используется: включите в настройках браузера «аппаратное ускорение»','⚠️ The graphics card is not used: turn on hardware acceleration in the browser settings'):_t('WASD – бег · Мышь – обзор · Левая кнопка – огонь · Пробел – прыжок · Esc – пауза','WASD – move · Mouse – look · Left button – fire · Space – jump · Esc – pause')}</span>${gq}</div></div>`,b);modal.className='lobby';modal.dataset.tab=tab;if(same)box.querySelector('.pan').scrollTop=sc;if(of&&$('#fps'))$('#fps').textContent=of;shownAt=0;const fi=$('#fid');if(fi){fi.oninput=()=>NET.q=fi.value;fi.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();search(fi.value)}};if(F0){fi.focus();fi.setSelectionRange(9,9)}}lobby()}
 function finish(win,quit){const co=NET.on;if(co)netEnd(quit);S.mode='end';S.won=!!win;hud();const got=Math.round(S.gold*thGold(S.threat));P.coins+=got;P.runs++;let open=0;if(win&&(S.threat===P[BE()]||co&&S.threat>P[BE()])&&P[BE()]<THMAX){open=++P[BE()];P[TH()]=open}store();if(win)snd('end',500,.9,'triangle',.12,1500);else snd('end',220,.9,'triangle',.12,60);
   show(`<h1>${win?LV.win:quit?_t('Забег окончен','Run over'):co?_t('Отряд погиб','The squad has fallen'):_t('Вы погибли','You died')}</h1><p>${_t('Время ','Time ')}${mmss(S.t)} · ${_t('Убито ','Kills ')}${S.kills} · ${_t('Уровень ','Level ')}${S.level} · ${_t('В голову ','Headshots ')}${S.heads}</p><div class="coins">+${got} 🪙${S.keys?` &nbsp; +${S.keys} 🔑`:''}</div>${open?`<p>${_t('Открыта угроза ','Unlocked threat ')}${open}</p>`:''}${P.talents<TMAX&&P.coins>=price()?_t('<p>Хватает на новый талант</p>','<p>You can afford a new upgrade</p>'):''}<button class="go">${_t('В лобби','To lobby')}</button>`,[camp])}
-function pause(){if(S.mode!=='play'&&S.mode!=='lock')return;S.mode='pause';show(`<h2>${NET.on?_t('Меню. Бой не остановлен!','Menu. The fight goes on!'):_t('Пауза','Paused')}</h2>${bag()}<button class="go">${_t('Продолжить','Resume')}</button><button class="link">${NET.on?_t('Выйти из отряда и забрать монеты','Leave the squad and keep the coins'):_t('Закончить забег и забрать монеты','End run and keep the coins')}</button>`,[resume,()=>finish(false,true)])}
+function pause(){if(S.mode!=='play'&&S.mode!=='lock')return;S.mode='pause';pauseMenu()}
+function pauseMenu(){show(`<h2>${NET.on?_t('Меню. Бой не остановлен!','Menu. The fight goes on!'):_t('Пауза','Paused')}</h2>${bag()}<button class="go">${_t('Продолжить','Resume')}</button><button class="link">${_t('Настройки графики','Graphics settings')}</button><button class="link">${NET.on?_t('Выйти из отряда и забрать монеты','Leave the squad and keep the coins'):_t('Закончить забег и забрать монеты','End run and keep the coins')}</button>`,[resume,gfxPause,()=>finish(false,true)])}
 let msgT;function say(t,w){$('#msg').textContent=t;$('#msg').className=w?'warn':'';$('#msg').style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>$('#msg').style.opacity=0,1600)}
 function icons(){const r=a=>'<div class="row">'+Object.keys(S.lv).filter(k=>!!SK[k].act===a).map(k=>`<div class="sk ${S.evo[k]?'evo':''}">${SK[k].i}<u><s style="width:${lv(k)*20}%"></s></u></div>`).join('')+'</div>';$('#left').innerHTML=r(true)+r(false)}
 function hud(){$('#xpf').style.width=Math.min(100,S.xp/CFG.xpNeed(S.level)*100)+'%';const nb=boss?0:LV.bosses[S.bi]?.t||0;$('#time').innerHTML=mmss(S.t)+(nb?`<small>${_t('Босс через ','Boss in ')}${mmss(Math.max(0,nb-S.t))}</small>`:'');
@@ -1107,7 +1112,7 @@ function hud(){$('#xpf').style.width=Math.min(100,S.xp/CFG.xpNeed(S.level)*100)+
 /* ================= УПРАВЛЕНИЕ ================= */
 function readKeys(){input.x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);input.z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&S.mode==='play')e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Space'&&S.mode==='play')input.jump=true;
-  if(e.code==='Escape'){if(S.mode==='play')pause();else if(S.mode==='pause')press(0)}const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(S.mode==='choice'&&S.offer&&n>=0)press(n);
+  if(e.code==='Escape'){if(S.mode==='play')pause();else if(S.mode==='pause')press(+(modal.dataset.back||0))}const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(S.mode==='choice'&&S.offer&&n>=0)press(n);
   if(e.code==='Enter'&&choices.length===1&&document.activeElement?.tagName!=='BUTTON')press(0)});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousemove',e=>{if(S.mode!=='play'||(!noLock&&document.pointerLockElement!==canvas))return;const mx=clamp(e.movementX,-250,250),my=clamp(e.movementY,-250,250);H.yaw-=mx*CFG.mouse;H.pitch=clamp(H.pitch-my*CFG.mouse,-1.4,1.4)});
@@ -1118,7 +1123,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;input.fire=false;
 
 /* ================= РИСОВАНИЕ ================= */
 const WH=[1,1,1],all=[...Object.values(MESH),mRocket,mRang,mBall,mBrick,mDrone,mTrace,mTop,mGem,mPart,mFire,mSmoke,mSplat,mCrown,mChute,mShard,mMound,P2C,mFlame,mDisc,mCol,mBullet,mBottle,mCrate,...Object.values(mItem)];
-let T=0,spin=0;const WHC=new THREE.Color(1,1,1);
+let T=0,spin=0,odd=false;const WHC=new THREE.Color(1,1,1);
 function draw(dt){T+=dt;uT.value=T;for(const m of all)m.count=0;const on=S.mode!=='menu',LX=20,LZ=20;
   const s=(S.shake||0),bob=on&&H.moving&&H.y<=0?1:0,by=Math.abs(Math.sin(H.walk*.5))*.07*bob;
   if(on){cam.position.set(H.x,(S.down?.75:EYE)+H.y+by,H.z);cam.rotation.set(H.pitch+rnd(-s,s)*.05+H.kick*.012,H.yaw+rnd(-s,s)*.05,rnd(-s,s)*.03-(S.down?.3:input.x*.012))}else{const w=cam.aspect;cam.position.set(LX+(w>1.1?1.4:0)+Math.sin(T*.4)*.05,1.75,LZ+(w>1.1?4.3:6));cam.rotation.set(-.075,0,0)}
@@ -1159,7 +1164,7 @@ function draw(dt){T+=dt;uT.value=T;for(const m of all)m.count=0;const on=S.mode!
   for(const b of bottles)put(mBottle,b.x0+(b.x1-b.x0)*b.t,1.3*(1-b.t)+Math.sin(b.t*Math.PI)*2.5,b.z0+(b.z1-b.z0)*b.t,b.t*9,0,0,1);
   for(const c of crates)put(mCrate,c.x,0,c.z,0,.4,0,1.1);for(const i of items){const y=Math.max(0,i.fall||0)*7;if(y)put(mChute,i.x,y+.6,i.z,0,T*.5,Math.sin(T*2)*.08,1.2);if(i.k==='chest'){const w=1.7+Math.sin(T*4)*.15;put(mCol,i.x,0,i.z,0,0,0,.55,16,.55,1.6,1.1,.35);put(mDisc,i.x,.06,i.z,0,0,0,w,1,w,1.5,1,.3)}put(mItem[i.k],i.x,y+Math.abs(Math.sin(T*3))*.2,i.z,0,i.k==='chest'?.3:T*2,0,i.k==='chest'?1.3:1.25)}
   if(wall.visible)wall.material.opacity=.14+Math.sin(T*4)*.04;
-  for(const m of all)flush(m);cullCity();if(warm)warm--;composer.render();
+  for(const m of all)flush(m);cullCity();if(warm)warm--;if(G.s===1&&(odd=!odd))renderer.shadowMap.needsUpdate=true;composer.render();
   // прицел, цифры урона, предупреждения
   const W=fx.width,Hh=fx.height,mx=W/2,my=Hh/2;g2.clearRect(0,0,W,Hh);if(!on)return;g2.textAlign='center';g2.lineJoin='round';
   for(const n of nums){V.set(n.x,n.y+(.6-n.t)*1.4,n.z);const d=V.distanceTo(cam.position);V.project(cam);if(V.z>1||d>40)continue;const x=(V.x+1)*mx,y=(1-V.y)*my,z=clamp(150/d,13,30)*(n.hd?1.7:n.cr?1.35:1);g2.globalAlpha=Math.min(1,n.t*4);g2.font=`700 ${z|0}px "Trebuchet MS",sans-serif`;g2.lineWidth=4;g2.strokeStyle='#2b2a2699';g2.strokeText(n.v,x,y);g2.fillStyle=n.hd?'#ff7a4a':n.cr?'#ffd166':'#fff';g2.fillText(n.v,x,y)}g2.globalAlpha=1;
@@ -1355,19 +1360,31 @@ function mateTags(mx,my,mark,fxv,fzv){for(const p of NET.ps){if(!p.live)continue
   else if((dx*fxv+dz*fzv)/d<.75)mark(p.x,p.z,165,8,col)}}
 
 /* ================= КАЧЕСТВО ГРАФИКИ ================= */
-const SOFT=(()=>{try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return/swiftshader|llvmpipe|basic render/i.test(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'')}catch{return false}})();
-// выбор игрока: a0–a2 – авто и найденная ступень, 0–2 – выбрано вручную
-let gfxS='';try{gfxS=localStorage.getItem('kvartal.gfx')||''}catch{}if(!/^a?[0-2]$/.test(gfxS))gfxS=SOFT?'a2':'a0';
-const FPS={t:0,n:0,wait:4,old:0,stop:false};
-function setGfx(v){gfxS=v;try{localStorage.setItem('kvartal.gfx',v)}catch{}const g=+v.slice(-1);FPS.t=FPS.n=0;FPS.wait=3;if(g===gfx)return;gfx=g;
-  sun.castShadow=!g;bloom.enabled=!g;for(const t of[composer.renderTarget1,composer.renderTarget2]){t.samples=g?0:4;t.dispose()}
-  for(const l of lampL)l.visible=g<2;warm=4;resize()}
+const GPU=(()=>{try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),n=String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):''),m=n.match(/^ANGLE \([^,]*, *(.+?)(?: \(0x|,| Direct3D| OpenGL| vs_|$)/);return(m?m[1]:n).replace(/[<>&"]/g,'').slice(0,60)}catch{return''}})(),SOFT=/swiftshader|llvmpipe|basic render/i.test(GPU);
+// выбор игрока: a0–a2 – авто и найденная ступень, 0–2 – готовый набор, c и три цифры – свои тени, эффекты, чёткость
+let gfxS='';try{gfxS=localStorage.getItem('kvartal.gfx')||''}catch{}if(!/^(a?[0-2]|c[0-2]{3})$/.test(gfxS))gfxS=SOFT?'a2':'a0';
+const FPS={t:0,n:0,wait:4,old:0,stop:false,st:0,sn:0};
+function setGfx(v){if(v[0]==='c'){const i=GP.findIndex(p=>p.join('')===v.slice(1));if(i>=0)v=String(i)}gfxS=v;try{localStorage.setItem('kvartal.gfx',v)}catch{}FPS.t=FPS.n=0;FPS.wait=3;
+  gfx=v[0]==='c'?3:+v.slice(-1);const[a,b,c]=gfx===3?[...v.slice(1)].map(Number):GP[gfx];if(a===G.s&&b===G.f&&c===G.r)return;
+  if(a!==G.s){sun.castShadow=a>0;sun.shadow.mapSize.setScalar(a>1?2048:1024);sun.shadow.map?.dispose();sun.shadow.map=null;renderer.shadowMap.autoUpdate=a!==1;renderer.shadowMap.needsUpdate=true}
+  if(b>1!==G.f>1){bloom.enabled=b>1;for(const t of[composer.renderTarget1,composer.renderTarget2]){t.samples=b>1?4:0;t.dispose()}}
+  for(const l of lampL)l.visible=b>0;G.s=a;G.f=b;G.r=c;warm=4;resize()}
 // авто: три секунды меньше 40 кадров – ступень ниже; не помогло (браузер сам держит 30 кадров) – вернуть обратно
-function autoGfx(ms){if(gfxS[0]!=='a'||FPS.stop||document.hidden)return;if(ms>1000){FPS.t=FPS.n=0;return}if(FPS.wait>0){FPS.wait-=ms/1000;return}FPS.t+=ms;FPS.n++;if(FPS.t<3000)return;
-  const f=FPS.n/FPS.t*1000,o=FPS.old;FPS.t=FPS.n=0;FPS.old=0;if(o&&f<o*1.08&&f>27&&f<33){FPS.stop=true;setGfx('a'+(gfx-1));return}
-  if(f<40&&gfx<2){FPS.old=f;setGfx('a'+(gfx+1));if(S.mode==='menu'){if(modal.className==='lobby')camp()}else if(S.mode==='play')say(_t('Графика упрощена, чтобы игра шла плавнее','Graphics simplified for smoother play'))}}
-const gfxName=()=>_t('Графика: ','Graphics: ')+(gfxS[0]==='a'?_t('авто, ','auto, '):'')+[_t('красивая','high'),_t('лёгкая','low'),_t('самая лёгкая','lowest')][gfx];
-const nextGfx=()=>{FPS.stop=false;FPS.old=0;setGfx(gfxS[0]==='a'?'0':gfxS==='2'?(SOFT?'a2':'a0'):String(+gfxS+1));camp()};
+function autoGfx(ms){if(document.hidden)return;FPS.st+=ms;FPS.sn++;if(FPS.st>=1000){const e=$('#fps');if(e)e.textContent=Math.round(FPS.sn/FPS.st*1000);FPS.st=FPS.sn=0}
+  if(gfxS[0]!=='a'||FPS.stop)return;if(ms>1000){FPS.t=FPS.n=0;return}if(FPS.wait>0){FPS.wait-=ms/1000;return}FPS.t+=ms;FPS.n++;if(FPS.t<3000)return;
+  const f=FPS.n/FPS.t*1000,o=FPS.old;FPS.t=FPS.n=0;FPS.old=0;if(o&&f<o*1.08&&f>27&&f<33){FPS.stop=true;setGfx('a'+(gfx-1));gfxSync();return}
+  if(f<40&&gfx<2){FPS.old=f;setGfx('a'+(gfx+1));gfxSync();if(S.mode==='play')say(_t('Графика упрощена, чтобы игра шла плавнее','Graphics simplified for smoother play'))}}
+const gfxSync=()=>{if(modal.className==='lobby')camp();else if(modal.dataset.back)gfxPause()};
+const GQ=[_t('Высокая','High'),_t('Средняя','Medium'),_t('Низкая','Low'),_t('Своя','Custom')],gfxName=()=>_t('Графика: ','Graphics: ')+(gfxS[0]==='a'?_t('авто, ','auto, '):'')+GQ[gfx].toLowerCase();
+/* окно настроек: качество целиком и три отдельных пункта */
+function gfxRows(btn,again){const row=(n,d,o,on,f)=>`<div class="gs"><div><b>${n}</b><span>${d}</span></div><p role="group" aria-label="${n}">${o.map((t,i)=>btn(t,i===on?'on':'',()=>{FPS.stop=false;FPS.old=0;f(i);again()})).join('')}</p></div>`,one=k=>i=>{const q={...G,[k]:i};setGfx('c'+q.s+q.f+q.r)};
+  return row(_t('Качество','Quality'),gfx===3?_t('Выбраны свои значения','Custom values are set'):_t('Авто упрощает картинку, если кадров мало','Auto simplifies the picture when the frame rate is low'),[_t('Авто','Auto'),...GQ.slice(0,3)],gfxS[0]==='a'?0:gfx+1,i=>setGfx(i?String(i-1):SOFT?'a2':'a0'))+
+  row(_t('Тени','Shadows'),_t('От домов, деревьев и врагов','From houses, trees and enemies'),[_t('Выкл','Off'),_t('Простые','Simple'),_t('Чёткие','Sharp')],G.s,one('s'))+
+  row(_t('Эффекты','Effects'),_t('Свечение, сглаживание, трава. Нагружают сильнее всего','Glow, smooth edges, grass. The heaviest setting'),[_t('Мало','Few'),_t('Средне','Some'),_t('Много','All')],G.f,one('f'))+
+  row(_t('Чёткость','Resolution'),_t('Меньше – быстрее, но картинка мягче','Lower is faster but softer'),['65%','80%','100%'],G.r,one('r'))+
+  `<small class="gi">${SOFT?_t('⚠️ Видеокарта не используется: включите в настройках браузера «аппаратное ускорение»','⚠️ The graphics card is not used: turn on hardware acceleration in the browser settings'):GPU}${GPU?' · ':''}${_t('кадров в секунду: ','frames per second: ')}<b id="fps">–</b></small>`}
+function gfxPause(){const old=box.querySelector('#fps')?.textContent,b=[],btn=(t,c,f)=>{b.push(f);return`<button class="${c}"${c==='on'?' aria-pressed="true"':''}>${t}</button>`},rows=gfxRows(btn,gfxPause),again=!!modal.dataset.back;
+  show(`<h2>${_t('Настройки графики','Graphics settings')}</h2><div class="gp">${rows}</div>${btn(_t('Назад','Back'),'go',pauseMenu)}`,b);modal.dataset.back=b.length-1;if(again)shownAt=0;if(old)$('#fps').textContent=old}
 
 let prev=performance.now(),ht=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-prev)/1000);autoGfx(now-prev);prev=now;if(!window.DEV?.bot)readKeys();NET.fr=now;if(run())update(dt);draw(dt);if((ht-=dt)<0&&S.lv){ht=.1;hud()}}
@@ -1377,7 +1394,7 @@ window.READY=true;requestAnimationFrame(frame);
 // кто уже играл вместе, того друзья находят по ID сразу
 if(MP&&okId((()=>{try{return IDS.getItem('kvartal.pid')}catch{}})()))setTimeout(netInit,1200);
 // для проверки: index.html#dev
-if(DEVM)window.DEV={bot:true,setGfx,FPS,autoGfx,get gfx(){return gfx},get gfxS(){return gfxS},NET,search,coGo,kill,hurt,hitHero,openChest,levelUp,press,get LV(){return LV},setLevel,NEWP,LEVELS,TYPES,begin,newP,WP,AR,AM,clearField,set tab(v){tab=v},get P0(){return newP()},slam,get puffs(){return puffs},event,cam,GEO,MESH,say,camp,pause,finish,store,load,get P(){return P},set P(v){P=v},CFG,H,input,SK,update,draw,reset,options,renderer,get S(){return S},get foes(){return foes},get gems(){return gems},get items(){return items},get crates(){return crates},get bullets(){return bullets},get zones(){return zones},get boss(){return boss},get choices(){return choices},startBoss,gain,solid,hud,spawn};
+if(DEVM)window.DEV={bot:true,G,GPU,gfxPause,setGfx,FPS,autoGfx,get gfx(){return gfx},get gfxS(){return gfxS},NET,search,coGo,kill,hurt,hitHero,openChest,levelUp,press,get LV(){return LV},setLevel,NEWP,LEVELS,TYPES,begin,newP,WP,AR,AM,clearField,set tab(v){tab=v},get P0(){return newP()},slam,get puffs(){return puffs},event,cam,GEO,MESH,say,camp,pause,finish,store,load,get P(){return P},set P(v){P=v},CFG,H,input,SK,update,draw,reset,options,renderer,get S(){return S},get foes(){return foes},get gems(){return gems},get items(){return items},get crates(){return crates},get bullets(){return bullets},get zones(){return zones},get boss(){return boss},get choices(){return choices},startBoss,gain,solid,hud,spawn};
 </script>
 </body>
 </html>
