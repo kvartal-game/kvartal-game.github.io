@@ -1205,11 +1205,15 @@ const bul=b=>{bullets.push(b);if(NET.on&&!guest())ev(['u',R2(b.x),R2(b.z),R2(b.v
 const netUI=()=>{if(S.mode==='menu'&&modal.className==='lobby')camp()}, note=m=>{NET.msg=m;netUI()};
 let peerLib=null;
 const lib=()=>peerLib||(peerLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src=PEERJS;s.integrity=PEERSRI;s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{peerLib=null;s.remove();no()};document.head.append(s)}));
+// посредник (TURN) нужен, когда сеть игрока не пускает прямое соединение; без ключа или при сбое остаётся прямое
+const TURN={app:'kvartal-game',key:'1b8327a59f3cf57bd1f36a5dcaf4db6e8b00'},STUN={urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']};
+async function ice(){if(!TURN.app||!TURN.key)return [STUN];const a=new AbortController(),t=setTimeout(()=>a.abort(),5000);
+  try{const r=await fetch(`https://${TURN.app}.metered.live/api/v1/turn/credentials?apiKey=${TURN.key}`,{signal:a.signal});if(!r.ok)throw 0;const l=await r.json();return [STUN,...l.filter(s=>/^turns?:/.test(s?.urls)&&s.username&&s.credential)]}catch{return [STUN]}finally{clearTimeout(t)}}
 const newId=()=>{const a=crypto.getRandomValues(new Uint32Array(1))[0];return String(10000000+a%90000000)};
 async function netInit(tmp){if(!MP||NET.st==='wait'||NET.st==='on')return;NET.st='wait';let id='';try{id=IDS.getItem('kvartal.pid')||''}catch{}
   if(!okId(id)){id=newId();try{IDS.setItem('kvartal.pid',id)}catch{}}if(tmp)id=newId();
-  try{await lib()}catch{NET.st='err';netUI();return}
-  NET.id=id;const p=NET.peer=new Peer(PFX+id,{debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}});
+  let srv;try{[srv]=await Promise.all([ice(),lib()])}catch{NET.st='err';netUI();return}
+  NET.id=id;const p=NET.peer=new Peer(PFX+id,{debug:0,config:{iceServers:srv}});
   p.on('open',()=>{NET.st='on';NET.try=0;netUI()});
   p.on('connection',c=>{const id=String(c.peer||'').slice(PFX.length);if(!okId(id)||NET.recs.size>12){c.on('open',()=>c.close());return}hook({id,c,i:null})});
   p.on('disconnected',()=>{if(p===NET.peer&&!p.destroyed)setTimeout(()=>{if(p===NET.peer&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch{}},3000)});
@@ -1227,7 +1231,7 @@ function search(q){const id=String(q).replace(/\D/g,'');NET.q=id;if(NET.found&&!
   const old=NET.look;NET.look=null;if(old)drop1(old);
   const c=NET.peer.connect(PFX+id,{serialization:'raw',reliable:true});if(!c)return note(_t('Не получилось начать поиск. Попробуйте ещё раз.','Could not start the search. Try again.'));
   NET.look=hook({id,c,i:null});note(_t('Ищем игрока…','Searching…'));clearTimeout(NET.lookT);
-  NET.lookT=setTimeout(()=>{if(NET.look)look(null,DIRECT)},14000)}
+  NET.lookT=setTimeout(()=>{if(NET.look)look(null,DIRECT)},20000)}
 function hook(r){NET.recs.add(r);r.seen=performance.now();const c=r.c;c.on('open',()=>{r.seen=performance.now();send(r,{t:'hi',v:NVER,i:info(),b:busy()})});c.on('data',d=>{r.seen=performance.now();try{if(d instanceof ArrayBuffer)snap(r,d);else if(typeof d==='string'&&d.length<2e5)got(r,JSON.parse(d))}catch(e){if(DEVM)console.error(e)}});c.on('close',()=>lost(r));c.on('error',()=>{if(r===NET.look)look(null,DIRECT)});return r}
 function drop1(r){NET.recs.delete(r);r.gone=1;try{r.c?.close()}catch{}}
 const busy=()=>S.mode!=='menu'||NET.role?1:0;
